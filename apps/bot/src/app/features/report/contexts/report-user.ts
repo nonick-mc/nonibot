@@ -49,9 +49,7 @@ execute(context, async (interaction) => {
   if (
     targetUser.bot || // Botアカウント
     targetMember?.roles.cache.hasAny(...setting.ignoreRoles) || // 対象外ロールを所持している
-    targetMember?.permissions.has(PermissionFlagsBits.Administrator) || // 管理者権限を所持している
-    (!setting.includeModerator &&
-      targetMember?.permissions.has(PermissionFlagsBits.ModerateMembers)) // モデレーター
+    targetMember?.permissions.has(PermissionFlagsBits.Administrator) // 管理者権限を所持している
   ) {
     return interaction.reply({
       content: errorMessage('このユーザーを通報することはできません。'),
