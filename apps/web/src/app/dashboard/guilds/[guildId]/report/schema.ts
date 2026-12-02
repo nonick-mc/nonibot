@@ -23,7 +23,6 @@ export const formSchema = createInsertSchema(reportSetting, {
   channel: (schema) => schema.regex(SnowflakeRegex, '無効なIDです').nullable().default(null),
   resolvedForumTag: () => snowflakeIdSchema.default(null),
   ignoredForumTag: () => snowflakeIdSchema.default(null),
-  includeModerator: (schema) => schema.default(false),
   showModerateLog: (schema) => schema.default(true),
   ignoreRoles: () => snowflakeArraySchema.max(10, 'ロールは最大10個まで設定できます。').default([]),
   mentionRoles: () =>

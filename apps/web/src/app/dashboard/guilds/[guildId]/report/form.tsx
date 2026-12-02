@@ -3,13 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { InternalApiChannel, InternalApiRole } from '@repo/shared/types';
 import { ChannelType, PermissionFlagsBits } from 'discord-api-types/v10';
-import {
-  GripVerticalIcon,
-  PlusIcon,
-  Trash2Icon,
-  TriangleAlertIcon,
-  WrenchIcon,
-} from 'lucide-react';
+import { GripVerticalIcon, PlusIcon, Trash2Icon, WrenchIcon } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { useEffect } from 'react';
 import {
@@ -23,8 +17,6 @@ import {
 import { toast } from 'sonner';
 import type z from 'zod';
 import { FormChangePublisher, FormDevTool } from '@/components/form';
-import { Alert, AlertDescription, AlertTitle } from '@/components/reui/alert';
-import { Badge } from '@/components/reui/badge';
 import { Sortable, SortableItem, SortableItemHandle } from '@/components/reui/sortable';
 import { ControlledChannelSelect } from '@/components/rhf/channel-select';
 import {
@@ -143,29 +135,6 @@ export function SettingForm({ channels, roles, defaultValues }: FormProps) {
                 name='enabled'
                 render={(enabled) => (
                   <>
-                    <Alert variant='warning'>
-                      <TriangleAlertIcon />
-                      <AlertTitle>「モデレーターも通報の対象にする」設定は削除されます</AlertTitle>
-                      <AlertDescription>
-                        この設定は将来のバージョンで「通報の対象外にするロール」設定に統一されます。
-                      </AlertDescription>
-                    </Alert>
-                    <ControlledField
-                      control={form.control}
-                      name='includeModerator'
-                      orientation='horizontal'
-                      disabled={!enabled}
-                    >
-                      <FieldContent>
-                        <ControlledFieldLabel>モデレーターも通報の対象にする</ControlledFieldLabel>
-                        <FieldDescription>
-                          有効にすると、「メンバー管理」権限を持つユーザーをメンバーが通報できるようになります。
-                        </FieldDescription>
-                        <ControlledFieldError />
-                      </FieldContent>
-                      <ControlledSwitch />
-                    </ControlledField>
-                    <FieldSeparator />
                     <ControlledField
                       control={form.control}
                       name='showModerateLog'
@@ -189,9 +158,7 @@ export function SettingForm({ channels, roles, defaultValues }: FormProps) {
                       disabled={!enabled}
                     >
                       <FieldContent>
-                        <ControlledFieldLabel>
-                          通報の対象外にするロール<Badge>New</Badge>
-                        </ControlledFieldLabel>
+                        <ControlledFieldLabel>通報の対象外にするロール</ControlledFieldLabel>
                         <FieldDescription>
                           通報の対象外にするロールを最大10個まで選択できます。管理者権限を持つメンバーは、この設定に関わらず常に対象外になります。
                         </FieldDescription>
@@ -283,10 +250,7 @@ function CategoriesField({
     <Field orientation='responsive' data-disabled={disabled}>
       <FieldContent>
         <ControlledFieldProvider control={form.control} name={name}>
-          <ControlledFieldLabel>
-            {label}
-            <Badge>New</Badge>
-          </ControlledFieldLabel>
+          <ControlledFieldLabel>{label}</ControlledFieldLabel>
           <FieldDescription>{description}</FieldDescription>
           <ControlledFieldError />
         </ControlledFieldProvider>
