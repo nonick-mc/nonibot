@@ -53,7 +53,6 @@ export const reportSetting = settingSchema.table('report', {
   ignoredForumTag: text('ignored_forum_tag'),
   messageCategories: jsonb('message_categories').array().$type<{ label: string }[]>().notNull(),
   userCategories: jsonb('user_categories').array().$type<{ label: string }[]>().notNull(),
-  includeModerator: boolean('include_moderator').notNull(),
   ignoreRoles: text('ignore_roles').array().notNull(),
   showModerateLog: boolean('show_moderate_log').notNull(),
   mentionRoles: text('mention_roles').array().notNull(),
