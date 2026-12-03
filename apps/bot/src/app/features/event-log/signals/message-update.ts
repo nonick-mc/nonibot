@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import {
   ContainerBuilder,
+  EmbedType,
   Events,
   HeadingLevel,
   heading,
@@ -30,9 +31,12 @@ execute(signal, async (oldMessage, newMessage) => {
   if (oldMessage.applicationId === oldMessage.client.user.id) return;
 
   // content / embeds / files / components のいずれかに変更があった場合のみログを送信
+  // リンクから自動生成される埋め込みの追加・更新は変更として扱わない
   const snapshot = (m: typeof oldMessage) => [
     m.content,
-    m.embeds.map((e) => e.toJSON()),
+    m.embeds
+      .filter((e) => e.data.type === undefined || e.data.type === EmbedType.Rich)
+      .map((e) => e.toJSON()),
     [...m.attachments.keys()],
     m.components.map((c) => c.toJSON()),
   ];
