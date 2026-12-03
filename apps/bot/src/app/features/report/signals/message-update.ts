@@ -10,6 +10,7 @@ import {
   userMention,
 } from 'discord.js';
 import { execute, Signal } from 'sunar';
+import { isMessageChanged } from '@/src/app/shared/message-diff';
 import { Default, getAppEmoji } from '@/src/constants/emoji';
 import { findReportsByMessage, sendReportLog } from '../notify-report-thread';
 
@@ -33,7 +34,7 @@ execute(signal, async (oldMessage, newMessage) => {
   const oldContent = oldMessage.partial ? null : oldMessage.content;
   const newContent = newMessage.partial ? null : newMessage.content;
 
-  if (oldContent !== null && oldContent === newContent) return;
+  if (!oldMessage.partial && !isMessageChanged(oldMessage, newMessage)) return;
 
   const authorId = newMessage.author?.id ?? firstReport.targetUserId;
 

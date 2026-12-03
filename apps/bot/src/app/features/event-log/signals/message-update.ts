@@ -1,4 +1,3 @@
-import { isDeepStrictEqual } from 'node:util';
 import {
   ContainerBuilder,
   Events,
@@ -16,6 +15,7 @@ import {
 } from 'discord.js';
 import { execute, Signal } from 'sunar';
 import { addMessageContent } from '@/src/app/shared/message-content';
+import { isMessageChanged } from '@/src/app/shared/message-diff';
 import { Default, getAppEmoji } from '@/src/constants/emoji';
 import { db } from '@/src/lib/db';
 import { channelField, timeField, userField } from '@/src/lib/format';
@@ -29,14 +29,7 @@ execute(signal, async (oldMessage, newMessage) => {
   if (oldMessage.partial || oldMessage.flags.has(MessageFlags.Ephemeral)) return;
   if (oldMessage.applicationId === oldMessage.client.user.id) return;
 
-  // content / embeds / files / components のいずれかに変更があった場合のみログを送信
-  const snapshot = (m: typeof oldMessage) => [
-    m.content,
-    m.embeds.map((e) => e.toJSON()),
-    [...m.attachments.keys()],
-    m.components.map((c) => c.toJSON()),
-  ];
-  if (isDeepStrictEqual(snapshot(oldMessage), snapshot(newMessage))) return;
+  if (!isMessageChanged(oldMessage, newMessage)) return;
 
   const setting = await db.query.msgEditLogSetting.findFirst({
     where: (setting, { eq }) => eq(setting.guildId, guild.id),
