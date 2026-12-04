@@ -27,6 +27,7 @@ execute(signal, async (oldMessage, newMessage) => {
   const guild = newMessage.guild;
   if (!guild) return;
   if (oldMessage.partial || oldMessage.flags.has(MessageFlags.Ephemeral)) return;
+  if (oldMessage.flags.has(MessageFlags.Loading)) return;
   if (oldMessage.applicationId === oldMessage.client.user.id) return;
 
   if (!isMessageChanged(oldMessage, newMessage)) return;
