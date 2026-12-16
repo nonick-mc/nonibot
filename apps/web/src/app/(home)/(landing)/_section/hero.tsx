@@ -1,9 +1,9 @@
-import { ArrowRightIcon, LayoutDashboardIcon } from 'lucide-react';
-import type { Route } from 'next';
+import { LayoutDashboardIcon, PlusIcon } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { FlickeringGrid } from '@/components/ui/flickering-grid';
+import { getInviteUrl } from '@/lib/discord/invite';
 import { Reveal } from '../reveal';
 
 export function HeroSection() {
@@ -36,10 +36,10 @@ export function HeroSection() {
           <Button
             size='lg'
             render={
-              <Link href={'/docs' as Route}>
-                <ArrowRightIcon />
-                はじめる
-              </Link>
+              <a href={getInviteUrl()}>
+                <PlusIcon />
+                招待する
+              </a>
             }
             nativeButton={false}
           />
