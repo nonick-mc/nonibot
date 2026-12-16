@@ -1,8 +1,7 @@
-import { ArrowRightIcon } from 'lucide-react';
-import type { Route } from 'next';
-import Link from 'next/link';
+import { PlusIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { getInviteUrl } from '@/lib/discord/invite';
 import { Reveal } from '../reveal';
 
 export function CtaSection() {
@@ -22,10 +21,10 @@ export function CtaSection() {
             size='lg'
             className='shrink-0'
             render={
-              <Link href={'/docs' as Route}>
-                <ArrowRightIcon />
-                はじめる
-              </Link>
+              <a href={getInviteUrl()}>
+                <PlusIcon />
+                招待する
+              </a>
             }
             nativeButton={false}
           />
