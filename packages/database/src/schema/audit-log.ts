@@ -30,6 +30,7 @@ const targetName = [
   'timeout_log',
   'kick_log',
   'ban_log',
+  'role_log',
   'voice_log',
   'message_delete_log',
   'message_edit_log',

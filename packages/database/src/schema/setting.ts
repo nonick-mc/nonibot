@@ -72,6 +72,7 @@ const baseLogSetting = {
 export const timeoutLogSetting = settingSchema.table('timeout_log', baseLogSetting);
 export const kickLogSetting = settingSchema.table('kick_log', baseLogSetting);
 export const banLogSetting = settingSchema.table('ban_log', baseLogSetting);
+export const roleLogSetting = settingSchema.table('role_log', baseLogSetting);
 export const voiceLogSetting = settingSchema.table('voice_log', baseLogSetting);
 export const msgDeleteLogSetting = settingSchema.table('message_delete_log', baseLogSetting);
 export const msgEditLogSetting = settingSchema.table('message_edit_log', baseLogSetting);
