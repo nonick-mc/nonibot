@@ -8,7 +8,7 @@ import { getChannels, getRoles } from '@/lib/discord/api';
 import { sortChannels, sortRoles } from '@/lib/discord/utils';
 import { formSchema as banFormSchema } from './ban/schema';
 import { formSchema as kickFormSchema } from './kick/schema';
-import { LogAccordion } from './log-accordion';
+import { LogGrid } from './log-grid';
 import { formSchema as messageDeleteFormSchema } from './message-delete/schema';
 import { formSchema as messageEditFormSchema } from './message-edit/schema';
 import { formSchema as timeoutFormSchema } from './timeout/schema';
@@ -55,7 +55,7 @@ export default async function Page({ params }: PageProps<'/dashboard/guilds/[gui
         description='サーバー内の出来事をチャンネルにログとして送信します。'
       />
       <MissingPermissionAlert guildId={guildId} permissions={featurePermissions.eventLog} />
-      <LogAccordion
+      <LogGrid
         channels={sorted}
         roles={sortRoles(roles)}
         defaultValues={{
