@@ -69,6 +69,7 @@ const targetLabels: Partial<Record<TargetName, Record<string, string>>> = {
   timeout_log: eventLogLabels('タイムアウトログ'),
   kick_log: eventLogLabels('キックログ'),
   ban_log: eventLogLabels('BANログ'),
+  role_log: eventLogLabels('ロールログ'),
   voice_log: eventLogLabels('ボイスチャットログ'),
   message_delete_log: eventLogLabels('メッセージ削除ログ'),
   message_edit_log: eventLogLabels('メッセージ編集ログ'),

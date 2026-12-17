@@ -30,6 +30,7 @@ export const targetNameTexts: Record<AuditLog['targetName'], string> = {
   timeout_log: 'タイムアウトログ',
   kick_log: 'キックログ',
   ban_log: 'BANログ',
+  role_log: 'ロールログ',
   voice_log: 'ボイスチャンネルログ',
   message_delete_log: 'メッセージ削除ログ',
   message_edit_log: 'メッセージ編集ログ',
