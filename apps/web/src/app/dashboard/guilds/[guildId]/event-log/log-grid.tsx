@@ -101,7 +101,7 @@ export function LogGrid({ channels, roles, defaultValues }: LogGridProps) {
 
   return (
     <>
-      <div className='grid grid-cols-2 gap-4 lg:grid-cols-3'>
+      <div className='grid grid-cols-1 sm:grid-cols-2 gap-4 lg:grid-cols-3'>
         {items.map(({ key, title, description, icon: Icon }) => {
           const setting = defaultValues[key];
 

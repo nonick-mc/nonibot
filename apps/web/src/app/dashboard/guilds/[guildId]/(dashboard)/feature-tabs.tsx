@@ -26,7 +26,7 @@ export function FeatureTabs({ guildId, featureStatuses }: FeatureTabsProps) {
       </TabsList>
       {DashboardFeatureCategories.map((category) => (
         <TabsContent key={category.value} value={category.value}>
-          <div className='grid gap-4 grid-cols-2 lg:grid-cols-3'>
+          <div className='grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'>
             {category.features.map(({ key, title, description, icon: Icon, hasStatus }) => (
               <Card key={key} size='sm'>
                 <CardHeader>
