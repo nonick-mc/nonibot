@@ -9,10 +9,8 @@ import {
   SettingsIcon,
   SquarePenIcon,
   Trash2Icon,
-  TriangleAlertIcon,
   Volume2Icon,
 } from 'lucide-react';
-import { ChannelTypeIcon } from '@/components/discord/channel-type-icon';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useDialogState } from '@/hooks/use-dialog-state';
@@ -40,7 +38,7 @@ const items: (LogItemConfig & { key: Key; icon: LucideIcon })[] = [
     icon: ClockIcon,
     description:
       'メンバーをタイムアウトしたり、タイムアウトを手動で解除したりした際にログを送信します。',
-    ignoreTarget: 'タイムアウト・タイムアウト解除',
+    ignoreTarget: 'タイムアウト',
     schema: timeoutFormSchema,
     action: updateTimeoutAction,
   },
@@ -58,7 +56,7 @@ const items: (LogItemConfig & { key: Key; icon: LucideIcon })[] = [
     title: 'BAN',
     icon: BanIcon,
     description: 'メンバーがBANされたり、BANを解除された際にログを送信します。',
-    ignoreTarget: 'BAN・BAN解除',
+    ignoreTarget: 'BAN',
     schema: banFormSchema,
     action: updateBanAction,
   },
@@ -106,7 +104,6 @@ export function LogGrid({ channels, roles, defaultValues }: LogGridProps) {
       <div className='grid grid-cols-2 gap-4 lg:grid-cols-3'>
         {items.map(({ key, title, description, icon: Icon }) => {
           const setting = defaultValues[key];
-          const channel = channels.find((ch) => ch.id === setting?.channel);
 
           return (
             <Card key={key} size='sm' className='min-w-0'>

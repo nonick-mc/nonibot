@@ -137,8 +137,8 @@ export function SettingDialog({
                           <FieldContent>
                             <ControlledFieldLabel>ログの対象外にするロール</ControlledFieldLabel>
                             <FieldDescription>
-                              選択したロールを持つメンバーが行う{item.ignoreTarget}
-                              のログは送信されません。最大10個まで選択できます。
+                              ロールを所持しているメンバーが行った{item.ignoreTarget}
+                              のログは送信されないようになります。（最大10個まで）
                             </FieldDescription>
                             <ControlledFieldError />
                           </FieldContent>
