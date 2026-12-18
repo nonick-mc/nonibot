@@ -1,0 +1,18 @@
+import type { MetadataRoute } from 'next';
+import { blog, source } from '@/lib/source';
+
+const BASE_URL = 'https://bot.nonick.net';
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  return [
+    { url: BASE_URL },
+    { url: `${BASE_URL}/blog` },
+    { url: `${BASE_URL}/tos` },
+    { url: `${BASE_URL}/privacy-policy` },
+    ...source.getPages().map((page) => ({ url: `${BASE_URL}${page.url}` })),
+    ...blog.getPages().map((page) => ({
+      url: `${BASE_URL}${page.url}`,
+      lastModified: new Date(page.data.date),
+    })),
+  ];
+}
