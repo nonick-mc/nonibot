@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { blog, source } from '@/lib/source';
 
-const BASE_URL = 'https://bot.nonick.net';
+const BASE_URL = process.env.BETTER_AUTH_URL as string;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [

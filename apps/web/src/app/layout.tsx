@@ -19,7 +19,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://bot.nonick.net'),
+  metadataBase: new URL(process.env.BETTER_AUTH_URL as string),
   title: {
     default: 'nonibot',
     template: '%s - nonibot',
