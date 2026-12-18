@@ -25,7 +25,7 @@ function createEmojiMap<P extends string, T extends readonly string[]>(
 // #22c55e
 
 // #10b981
-export const Success = createEmojiMap('success', ['circleCheck', 'volume2'] as const);
+export const Success = createEmojiMap('success', ['circleCheck', 'volume2', 'tagPlus'] as const);
 // #ef4444
 export const Destructive = createEmojiMap('destructive', [
   'shieldAlert',
@@ -36,6 +36,7 @@ export const Destructive = createEmojiMap('destructive', [
   'ban',
   'logOut',
   'volumeOff',
+  'tagX',
 ] as const);
 // #a1a1aa
 export const Default = createEmojiMap('default', [

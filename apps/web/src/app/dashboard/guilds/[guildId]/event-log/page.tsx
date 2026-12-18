@@ -11,6 +11,7 @@ import { formSchema as kickFormSchema } from './kick/schema';
 import { LogGrid } from './log-grid';
 import { formSchema as messageDeleteFormSchema } from './message-delete/schema';
 import { formSchema as messageEditFormSchema } from './message-edit/schema';
+import { formSchema as roleFormSchema } from './role/schema';
 import { formSchema as timeoutFormSchema } from './timeout/schema';
 import { formSchema as voiceFormSchema } from './voice/schema';
 
@@ -22,7 +23,7 @@ export default async function Page({ params }: PageProps<'/dashboard/guilds/[gui
   const { guildId } = await params;
   await verifyDashboardAccessPermission(guildId);
 
-  const [channels, roles, ban, kick, timeout, voice, messageDelete, messageEdit] =
+  const [channels, roles, ban, kick, timeout, voice, messageDelete, messageEdit, role] =
     await Promise.all([
       getChannels(guildId),
       getRoles(guildId),
@@ -44,6 +45,9 @@ export default async function Page({ params }: PageProps<'/dashboard/guilds/[gui
       db.query.msgEditLogSetting.findFirst({
         where: (setting, { eq }) => eq(setting.guildId, guildId),
       }),
+      db.query.roleLogSetting.findFirst({
+        where: (setting, { eq }) => eq(setting.guildId, guildId),
+      }),
     ]);
 
   const sorted = sortChannels(channels);
@@ -62,6 +66,7 @@ export default async function Page({ params }: PageProps<'/dashboard/guilds/[gui
           ban: banFormSchema.safeParse(ban ?? {}).data,
           kick: kickFormSchema.safeParse(kick ?? {}).data,
           timeout: timeoutFormSchema.safeParse(timeout ?? {}).data,
+          role: roleFormSchema.safeParse(role ?? {}).data,
           voice: voiceFormSchema.safeParse(voice ?? {}).data,
           'message-delete': messageDeleteFormSchema.safeParse(messageDelete ?? {}).data,
           'message-edit': messageEditFormSchema.safeParse(messageEdit ?? {}).data,

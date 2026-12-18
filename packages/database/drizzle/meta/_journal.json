@@ -330,6 +330,13 @@
       "when": 1796170508254,
       "tag": "0046_icy_rhino",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1797503429252,
+      "tag": "0047_grey_miss_america",
+      "breakpoints": true
     }
   ]
 }

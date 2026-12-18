@@ -32,7 +32,7 @@ import { Spinner } from '@/components/ui/spinner';
 import type { updateSettingAction } from './ban/action';
 import type { formSchema } from './ban/schema';
 
-/** 6種類のログ設定はスキーマの形が同じなので、BANログの型を代表として使う */
+/** 各ログ設定はスキーマの形が同じなので、BANログの型を代表として使う */
 export type LogFormSchema = typeof formSchema;
 export type LogSettingAction = typeof updateSettingAction;
 export type LogFormValues = z.output<LogFormSchema>;

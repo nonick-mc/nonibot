@@ -12,6 +12,7 @@ import {
   msgEditLogSetting,
   msgExpandSetting,
   reportSetting,
+  roleLogSetting,
   timeoutLogSetting,
   verificationSetting,
   voiceLogSetting,
@@ -26,6 +27,7 @@ type SettingTable =
   | typeof levelSetting
   | typeof reportSetting
   | typeof banLogSetting
+  | typeof roleLogSetting
   | typeof kickLogSetting
   | typeof timeoutLogSetting
   | typeof voiceLogSetting
@@ -68,6 +70,7 @@ export const getFeatureStatuses = cache(
       Promise.all(
         [
           banLogSetting,
+          roleLogSetting,
           kickLogSetting,
           timeoutLogSetting,
           voiceLogSetting,
