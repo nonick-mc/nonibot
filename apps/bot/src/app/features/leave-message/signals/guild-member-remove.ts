@@ -18,11 +18,13 @@ execute(signal, async (member) => {
   const channel = await member.guild.channels.fetch(setting.channel as string).catch(() => null);
   if (!channel?.isTextBased()) return;
 
-  channel.send({
-    components: renderPlaceholders(
-      setting.messageComponents,
-      getLeaveMessagePlaceholderParams(member),
-    ),
-    flags: MessageFlags.IsComponentsV2,
-  });
+  channel
+    .send({
+      components: renderPlaceholders(
+        setting.messageComponents,
+        getLeaveMessagePlaceholderParams(member),
+      ),
+      flags: MessageFlags.IsComponentsV2,
+    })
+    .catch((e) => console.error(e));
 });
