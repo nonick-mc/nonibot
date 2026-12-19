@@ -22,7 +22,7 @@ import { consumeAutoModDeleted } from '@/src/app/shared/automod-deleted';
 import { addMessageContent } from '@/src/app/shared/message-content';
 import { Default, Destructive, getAppEmoji, Primary } from '@/src/constants/emoji';
 import { db } from '@/src/lib/db';
-import { channelField, timeField, userField } from '@/src/lib/format';
+import { baseField, channelField, timeField, userField } from '@/src/lib/format';
 import { sendEventLog } from '../send-log';
 
 export const signal = new Signal(Events.MessageDelete);
@@ -41,7 +41,9 @@ execute(signal, async (message) => {
   });
 
   const executor = await resolveExecutor(guild, message);
-  const beforeMsg = await message.channel.messages
+  // チャンネルがキャッシュにない場合、直前のメッセージは取得できない
+  const channel = message.channel;
+  const beforeMsg = await channel?.messages
     .fetch({ before: message.id, limit: 1 })
     .then((v) => v.first())
     .catch(() => null);
@@ -58,7 +60,9 @@ execute(signal, async (message) => {
           new TextDisplayBuilder().setContent(
             unorderedList([
               userField(Default.userRound, '送信者', message.author),
-              channelField(Default.hash, 'チャンネル', message.channel),
+              channel
+                ? channelField(Default.hash, 'チャンネル', channel)
+                : baseField(Default.hash, 'チャンネル', `<#${message.channelId}>`),
               timeField(Default.calendarClock, '送信時刻', message.createdAt),
               userField(Primary.userRoundPen, '削除者', executor),
             ]),
