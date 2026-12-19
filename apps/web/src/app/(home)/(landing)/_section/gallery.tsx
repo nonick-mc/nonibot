@@ -7,24 +7,28 @@ import { Reveal } from '../reveal';
 const items = [
   {
     id: 'welcome-message',
+    docsId: 'join-message',
     title: '入退室メッセージ',
     summary:
       'ユーザーがサーバーに参加・脱退した際にメッセージを送信して、メンバーを歓迎することができます。',
   },
   {
     id: 'report',
+    docsId: 'report',
     title: 'サーバー内通報',
     summary:
       'サーバーのルールに違反したメッセージを、サーバーの利用者が通報機能を使用して運営に報告することができます。',
   },
   {
     id: 'log',
+    docsId: 'log',
     title: 'イベントログ',
     summary:
       'タイムアウトやBAN、メッセージの削除や編集など、サーバーの様々なイベントの記録を送信することができます。',
   },
   {
     id: 'verification',
+    docsId: 'verification',
     title: 'メンバー認証',
     summary: '特定のロールをボタン押下や画像認証、Web認証を通して付与させることができます。',
   },
@@ -51,7 +55,7 @@ export function GallerySection() {
       <div className='grid gap-8 md:grid-cols-2'>
         {items.map((item, i) => (
           <Reveal key={item.id} delay={(i % 2) * 0.1}>
-            <Link href={`/docs/features/${item.id}`} className='group flex flex-col gap-3'>
+            <Link href={`/docs/features/${item.docsId}`} className='group flex flex-col gap-3'>
               <div className='aspect-3/2 overflow-clip rounded-xl'>
                 <Image
                   src={`https://cdn.nonick.net/nonibot/landing/${item.id}.png`}
