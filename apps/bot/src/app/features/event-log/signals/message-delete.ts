@@ -1,5 +1,6 @@
 import {
   AuditLogEvent,
+  channelMention,
   ContainerBuilder,
   Events,
   type Guild,
@@ -41,7 +42,6 @@ execute(signal, async (message) => {
   });
 
   const executor = await resolveExecutor(guild, message);
-  // チャンネルがキャッシュにない場合、直前のメッセージは取得できない
   const channel = message.channel;
   const beforeMsg = await channel?.messages
     .fetch({ before: message.id, limit: 1 })
@@ -62,7 +62,7 @@ execute(signal, async (message) => {
               userField(Default.userRound, '送信者', message.author),
               channel
                 ? channelField(Default.hash, 'チャンネル', channel)
-                : baseField(Default.hash, 'チャンネル', `<#${message.channelId}>`),
+                : baseField(Default.hash, 'チャンネル', channelMention(message.channelId)),
               timeField(Default.calendarClock, '送信時刻', message.createdAt),
               userField(Primary.userRoundPen, '削除者', executor),
             ]),
