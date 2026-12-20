@@ -19,7 +19,7 @@ nonibot(Discord BOT + Webダッシュボード)の v6 モノレポ。pnpm worksp
 - Web: `pnpm web dev` / `pnpm web build`
 - DB: `pnpm database generate`(マイグレーション生成)、`migrate`、`push`、`studio`。接続先は `packages/database/.env` の `DATABASE_URL`
 - `packages/placeholders` は `pnpm placeholders build`、`packages/shared` は `pnpm -C packages/shared build`(`shared` 用のショートカットはない)
-- CI は `pull_request` で `pnpm build` を実行するだけ(型チェックを含む)。ビルドには環境変数 `BETTER_AUTH_URL`(リポジトリ変数)が必要
+- CI は `pull_request` で `pnpm build` を実行するだけ(型チェックを含む)。`BETTER_AUTH_URL` は `http://localhost:3000` の固定値を設定している
 - Lint/Format: `npx biome check --write <対象パス>`。**リポジトリ全体や `apps` 全体には実行しない**(無関係なファイルが大量に書き換わる)。変更したファイル/ディレクトリだけを指定する
 - テストは存在しない
 
