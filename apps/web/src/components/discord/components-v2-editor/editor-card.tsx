@@ -1,10 +1,11 @@
 'use client';
 
-import { GripVerticalIcon, type LucideIcon, Trash2Icon } from 'lucide-react';
+import { ChevronDownIcon, GripVerticalIcon, type LucideIcon, Trash2Icon } from 'lucide-react';
 import type { PropsWithChildren, ReactNode } from 'react';
 import { SortableItemHandle } from '../../reui/sortable';
 import { Button } from '../../ui/button';
 import { Card } from '../../ui/card';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../../ui/collapsible';
 import { useComponentEditorContext } from './context';
 
 type EditorCardProps = {
@@ -25,26 +26,50 @@ export function EditorCard({
 
   return (
     <div className='flex gap-1 w-full min-w-0'>
-      <Card className='flex-1 min-w-0 pt-0 pb-0 gap-0 bg-background/60'>
+      <Collapsible defaultOpen render={<Card className='flex-1 min-w-0 pt-0 pb-0 gap-0' />}>
         <div className='flex items-center gap-3 px-4 py-2'>
-          <div className='flex-1 flex items-center gap-2'>
+          <div className='flex-1 min-w-0 flex items-center gap-2'>
             {withSortableItemHandle && (
               <SortableItemHandle>
                 <GripVerticalIcon className='size-4 text-muted-foreground' />
               </SortableItemHandle>
             )}
-            <Icon className='size-4 mt-0.5 text-muted-foreground' />
-            <span className='text-sm font-medium'>{title}</span>
+            <div className='flex items-center gap-1'>
+              <Icon className='size-4 text-muted-foreground' />
+              <span className='text-sm font-medium shrink-0'>{title}</span>
+            </div>
           </div>
-          <div className='flex items-center gap-1'>
+          <div className='flex items-center gap-0.5'>
+            {children && (
+              <CollapsibleTrigger
+                render={
+                  <Button
+                    variant='ghost'
+                    size='icon-sm'
+                    aria-label='開閉'
+                    className='aria-expanded:bg-transparent hover:aria-expanded:bg-muted dark:hover:aria-expanded:bg-muted/50'
+                  />
+                }
+                className='group'
+              >
+                <ChevronDownIcon className='transition-transform duration-200 group-data-panel-open:rotate-180' />
+              </CollapsibleTrigger>
+            )}
             {headerActions}
             <Button variant='ghost' size='icon-sm' onClick={onRemove}>
               <Trash2Icon className='text-destructive' />
             </Button>
           </div>
         </div>
-        {children && <Card className='rounded-t-none p-4'>{children}</Card>}
-      </Card>
+        {children && (
+          <CollapsibleContent
+            keepMounted
+            className='h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-200 ease-out data-starting-style:h-0 data-ending-style:h-0'
+          >
+            <Card className='rounded-t-none border-t p-4'>{children}</Card>
+          </CollapsibleContent>
+        )}
+      </Collapsible>
     </div>
   );
 }
