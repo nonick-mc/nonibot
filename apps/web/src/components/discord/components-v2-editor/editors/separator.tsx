@@ -80,6 +80,4 @@ export function SeparatorEditor() {
       title='区切り線'
     />
   );
-
-  return <EditorCard icon={SeparatorHorizontalIcon} title='区切り線' />;
 }
