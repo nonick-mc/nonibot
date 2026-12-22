@@ -14,12 +14,12 @@ export default function Home() {
       <div className='grid gap-6 md:grid-cols-2 lg:grid-cols-3'>
         {posts.map((post) => (
           <Link key={post.url} href={post.url as Route}>
-            <Card className='hover:ring-ring'>
+            <Card className='h-full hover:ring-ring'>
               <CardHeader>
                 <h2 className='text-lg font-semibold mb-2'>{post.data.title}</h2>
                 <p className='mb-4'>{post.data.description}</p>
               </CardHeader>
-              <CardFooter className='flex items-center justify-between'>
+              <CardFooter className='mt-auto flex items-center justify-between'>
                 <time className='text-fd-muted-foreground' dateTime={post.data.date.toString()}>
                   {dayjs(post.data.date).format('YYYY年MM月DD日')}
                 </time>
