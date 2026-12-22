@@ -4,10 +4,10 @@ import {
   EyeIcon,
   ImagesIcon,
   LayoutListIcon,
-  MinusIcon,
   PencilIcon,
   PlusIcon,
   RectangleEllipsisIcon,
+  SeparatorHorizontalIcon,
   TypeIcon,
 } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
@@ -80,7 +80,7 @@ export function ComponentsV2EditorPanel({ resources = {}, footer }: ComponentsV2
           ギャラリー
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => add(ComponentType.Separator)}>
-          <MinusIcon />
+          <SeparatorHorizontalIcon />
           区切り線
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => add(ComponentType.ActionRow)}>

@@ -8,6 +8,7 @@ import {
   LinkIcon,
   MousePointerClickIcon,
   PlusIcon,
+  TypeIcon,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { get, useFieldArray, useFormContext, useFormState, useWatch } from 'react-hook-form';
@@ -184,10 +185,20 @@ export function SectionEditor() {
   return (
     <EditorCard withSortableItemHandle icon={LayoutListIcon} title='セクション'>
       <div className='flex flex-col gap-4'>
-        <Tabs value={tab} onValueChange={(value) => setTab(value as 'main' | 'accessory')}>
+        <Tabs
+          className='w-fit'
+          value={tab}
+          onValueChange={(value) => setTab(value as 'main' | 'accessory')}
+        >
           <TabsList className='w-full'>
-            <TabsTrigger value='main'>メインコンテンツ</TabsTrigger>
-            <TabsTrigger value='accessory'>アクセサリー</TabsTrigger>
+            <TabsTrigger value='main'>
+              <TypeIcon className='mt-0.5 size-4' />
+              メインコンテンツ
+            </TabsTrigger>
+            <TabsTrigger value='accessory'>
+              <ImageIcon className='mt-0.5 size-4' />
+              アクセサリー
+            </TabsTrigger>
           </TabsList>
         </Tabs>
         {tab === 'main' ? <SectionMainContent /> : <SectionAccessory />}
