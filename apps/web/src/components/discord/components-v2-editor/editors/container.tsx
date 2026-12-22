@@ -11,6 +11,7 @@ import {
   PaletteIcon,
   PlusIcon,
   RectangleEllipsisIcon,
+  SlidersHorizontalIcon,
   TypeIcon,
   XIcon,
 } from 'lucide-react';
@@ -147,7 +148,7 @@ export function ContainerEditor() {
       headerActions={
         <Popover>
           <PopoverTrigger render={<Button variant='ghost' size='icon-sm' />}>
-            <PaletteIcon />
+            <SlidersHorizontalIcon />
           </PopoverTrigger>
           <PopoverContent align='end'>
             <FieldGroup className='gap-5'>
