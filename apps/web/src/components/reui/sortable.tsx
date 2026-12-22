@@ -373,4 +373,11 @@ function SortableOverlay({ children, className, ...props }: SortableOverlayProps
   );
 }
 
-export { IsOverlayContext, Sortable, SortableItem, SortableItemHandle, SortableOverlay };
+export {
+  IsOverlayContext,
+  Sortable,
+  SortableItem,
+  SortableItemContext,
+  SortableItemHandle,
+  SortableOverlay,
+};

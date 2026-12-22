@@ -7,14 +7,17 @@ import {
   type LucideIcon,
   Trash2Icon,
 } from 'lucide-react';
-import { type PropsWithChildren, type ReactNode, useState } from 'react';
+import { type PropsWithChildren, type ReactNode, useContext, useEffect, useState } from 'react';
 import { get, useFormState } from 'react-hook-form';
 import { cn } from '@/lib/utils';
-import { SortableItemHandle } from '../../reui/sortable';
+import { IsOverlayContext, SortableItemContext, SortableItemHandle } from '../../reui/sortable';
 import { Button } from '../../ui/button';
 import { Card } from '../../ui/card';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../../ui/collapsible';
 import { useComponentEditorContext } from './context';
+
+// マウント中のEditorCardの開閉状態
+const liveOpenStates = new Map<string, boolean>();
 
 // react-hook-form のエラーオブジェクトに、フィールド単位のエラー(葉)が1つでもあるか
 function hasError(node: unknown): boolean {
@@ -40,17 +43,37 @@ export function EditorCard({
   const { onRemove, basePath } = useComponentEditorContext();
   const { errors } = useFormState({ name: basePath });
   const invalid = hasError(get(errors, basePath));
-  const [open, setOpen] = useState(true);
+
+  const isOverlay = useContext(IsOverlayContext);
+  const { isDragging } = useContext(SortableItemContext);
+  const [open, setOpen] = useState(
+    () => (isOverlay ? liveOpenStates.get(basePath) : undefined) ?? true,
+  );
+
+  useEffect(() => {
+    if (isOverlay) return;
+    liveOpenStates.set(basePath, open);
+    return () => {
+      liveOpenStates.delete(basePath);
+    };
+  }, [basePath, open, isOverlay]);
+
+  // ドラッグ中(元の位置もプレビューも)は閉じて表示する。state の `open` は変えないので、ドロップ後に元へ戻る。
+  // ハンドルなしのカードは親の SortableItem の isDragging を拾うので除外する
+  const expanded = open && !(withSortableItemHandle && isDragging);
 
   return (
     <div className='flex gap-1 w-full min-w-0'>
       <Collapsible
-        open={open}
+        open={expanded}
         onOpenChange={setOpen}
         render={
           <Card
             // 閉じていて中にエラーがあるときだけ枠線を赤くする(開いていれば各フィールドにエラーが出る)
-            className={cn('flex-1 min-w-0 pt-0 pb-0 gap-0', !open && invalid && 'ring-destructive')}
+            className={cn(
+              'flex-1 min-w-0 pt-0 pb-0 gap-0',
+              !expanded && invalid && 'ring-destructive',
+            )}
           />
         }
       >
@@ -62,7 +85,7 @@ export function EditorCard({
               </SortableItemHandle>
             )}
             <div className='flex items-center gap-1'>
-              {!open && invalid ? (
+              {!expanded && invalid ? (
                 <CircleAlertIcon className='mt-0.5 size-4 text-destructive' />
               ) : (
                 <Icon className='mt-0.5 size-4 text-muted-foreground' />
