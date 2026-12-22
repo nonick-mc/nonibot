@@ -3,7 +3,6 @@ import { Links } from '@repo/shared/constants';
 import { stripIndents } from 'common-tags';
 import {
   ActionRowBuilder,
-  AuditLogEvent,
   ButtonBuilder,
   ButtonStyle,
   ContainerBuilder,
@@ -13,7 +12,6 @@ import {
   hyperlink,
   inlineCode,
   MessageFlags,
-  PermissionFlagsBits,
   SeparatorBuilder,
   SeparatorSpacingSize,
   TextDisplayBuilder,
@@ -21,27 +19,14 @@ import {
 import { execute, Signal } from 'sunar';
 import { getAppEmoji, Success } from '@/src/constants/emoji';
 import { db } from '@/src/lib/db';
+import { sendWelcomeMessage } from '../send-welcome-message';
 
 export const signal = new Signal(Events.GuildCreate);
 
 execute(signal, async (guild) => {
   await db.insert(guildTable).values({ id: guild.id }).onConflictDoNothing();
 
-  // Botを導入したユーザーにウェルカムメッセージを送信する
-  // 監査ログの閲覧権限がない場合は、サーバーのオーナーに送信する
-  let recipient = await guild.fetchOwner().then((owner) => owner.user);
-
-  if (guild.members.me?.permissions.has(PermissionFlagsBits.ViewAuditLog)) {
-    const auditLogEntry = await guild
-      .fetchAuditLogs({ limit: 1, type: AuditLogEvent.BotAdd })
-      .then((logs) => logs.entries.first());
-
-    if (auditLogEntry?.targetId === guild.client.user.id && auditLogEntry.executor) {
-      recipient = await auditLogEntry.executor?.fetch();
-    }
-  }
-
-  recipient.send({
+  await sendWelcomeMessage(guild, {
     components: [
       new ContainerBuilder()
         .addTextDisplayComponents(
