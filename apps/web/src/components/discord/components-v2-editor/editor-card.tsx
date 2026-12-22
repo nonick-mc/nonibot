@@ -1,6 +1,12 @@
 'use client';
 
-import { ChevronDownIcon, GripVerticalIcon, type LucideIcon, Trash2Icon } from 'lucide-react';
+import {
+  ChevronDownIcon,
+  CircleAlertIcon,
+  GripVerticalIcon,
+  type LucideIcon,
+  Trash2Icon,
+} from 'lucide-react';
 import { type PropsWithChildren, type ReactNode, useState } from 'react';
 import { get, useFormState } from 'react-hook-form';
 import { cn } from '@/lib/utils';
@@ -56,7 +62,11 @@ export function EditorCard({
               </SortableItemHandle>
             )}
             <div className='flex items-center gap-1'>
-              <Icon className='size-4 text-muted-foreground' />
+              {!open && invalid ? (
+                <CircleAlertIcon className='mt-0.5 size-4 text-destructive' />
+              ) : (
+                <Icon className='mt-0.5 size-4 text-muted-foreground' />
+              )}
               <span className='text-sm font-medium shrink-0'>{title}</span>
             </div>
           </div>
