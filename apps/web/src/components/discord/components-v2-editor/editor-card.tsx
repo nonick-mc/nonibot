@@ -1,12 +1,21 @@
 'use client';
 
 import { ChevronDownIcon, GripVerticalIcon, type LucideIcon, Trash2Icon } from 'lucide-react';
-import type { PropsWithChildren, ReactNode } from 'react';
+import { type PropsWithChildren, type ReactNode, useState } from 'react';
+import { get, useFormState } from 'react-hook-form';
+import { cn } from '@/lib/utils';
 import { SortableItemHandle } from '../../reui/sortable';
 import { Button } from '../../ui/button';
 import { Card } from '../../ui/card';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../../ui/collapsible';
 import { useComponentEditorContext } from './context';
+
+// react-hook-form のエラーオブジェクトに、フィールド単位のエラー(葉)が1つでもあるか
+function hasError(node: unknown): boolean {
+  if (!node || typeof node !== 'object') return false;
+  if ('type' in node && typeof node.type === 'string') return true;
+  return Object.entries(node).some(([key, child]) => key !== 'ref' && hasError(child));
+}
 
 type EditorCardProps = {
   icon: LucideIcon;
@@ -22,11 +31,23 @@ export function EditorCard({
   headerActions,
   withSortableItemHandle,
 }: PropsWithChildren<EditorCardProps>) {
-  const { onRemove } = useComponentEditorContext();
+  const { onRemove, basePath } = useComponentEditorContext();
+  const { errors } = useFormState({ name: basePath });
+  const invalid = hasError(get(errors, basePath));
+  const [open, setOpen] = useState(true);
 
   return (
     <div className='flex gap-1 w-full min-w-0'>
-      <Collapsible defaultOpen render={<Card className='flex-1 min-w-0 pt-0 pb-0 gap-0' />}>
+      <Collapsible
+        open={open}
+        onOpenChange={setOpen}
+        render={
+          <Card
+            // 閉じていて中にエラーがあるときだけ枠線を赤くする(開いていれば各フィールドにエラーが出る)
+            className={cn('flex-1 min-w-0 pt-0 pb-0 gap-0', !open && invalid && 'ring-destructive')}
+          />
+        }
+      >
         <div className='flex items-center gap-3 px-4 py-2'>
           <div className='flex-1 min-w-0 flex items-center gap-2'>
             {withSortableItemHandle && (
