@@ -7,10 +7,10 @@ import {
   EyeOffIcon,
   ImagesIcon,
   LayoutListIcon,
-  MinusIcon,
   PaletteIcon,
   PlusIcon,
   RectangleEllipsisIcon,
+  SeparatorHorizontalIcon,
   SlidersHorizontalIcon,
   TypeIcon,
   XIcon,
@@ -257,7 +257,7 @@ export function ContainerEditor() {
                 <DropdownMenuItem
                   onClick={() => append(defaultComponentValues[ComponentType.Separator])}
                 >
-                  <MinusIcon />
+                  <SeparatorHorizontalIcon />
                   区切り線
                 </DropdownMenuItem>
                 <DropdownMenuItem
