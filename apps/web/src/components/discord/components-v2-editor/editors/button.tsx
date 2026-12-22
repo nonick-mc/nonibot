@@ -6,6 +6,7 @@ import {
   type LucideIcon,
   MousePointerClickIcon,
   PaletteIcon,
+  SlidersHorizontalIcon,
   SmileIcon,
   SmilePlusIcon,
   Trash2Icon,
@@ -216,7 +217,7 @@ function InteractiveButtonCard({
         headerActions={
           <Popover>
             <PopoverTrigger render={<Button variant='ghost' size='icon-sm' />}>
-              <PaletteIcon />
+              <SlidersHorizontalIcon />
             </PopoverTrigger>
             <PopoverContent className='w-auto' align='end'>
               <FieldGroup className='gap-5 @container-normal'>
