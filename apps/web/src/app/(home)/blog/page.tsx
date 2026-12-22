@@ -1,9 +1,11 @@
 import dayjs from 'dayjs';
-import type { Route } from 'next';
+import type { Metadata, Route } from 'next';
 import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardFooter, CardHeader } from '@/components/ui/card';
 import { blog } from '@/lib/source';
+
+export const metadata: Metadata = { title: '最新情報' };
 
 export default function Home() {
   const posts = blog.getPages();
