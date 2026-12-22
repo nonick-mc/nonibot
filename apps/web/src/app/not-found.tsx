@@ -1,4 +1,5 @@
 import { SearchXIcon } from 'lucide-react';
+import type { Route } from 'next';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import {
@@ -28,7 +29,7 @@ export default function NotFound() {
             <Button render={<Link href='/'>トップへ戻る</Link>} nativeButton={false} />
             <Button
               variant='outline'
-              render={<Link href='/docs'>ドキュメントを見る</Link>}
+              render={<Link href={'/docs' as Route}>ドキュメントを見る</Link>}
               nativeButton={false}
             />
           </div>
