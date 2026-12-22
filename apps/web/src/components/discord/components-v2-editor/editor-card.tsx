@@ -7,14 +7,21 @@ import {
   type LucideIcon,
   Trash2Icon,
 } from 'lucide-react';
-import { type PropsWithChildren, type ReactNode, useContext, useEffect, useState } from 'react';
+import {
+  type CSSProperties,
+  type PropsWithChildren,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useState,
+} from 'react';
 import { get, useFormState } from 'react-hook-form';
 import { cn } from '@/lib/utils';
 import { IsOverlayContext, SortableItemContext, SortableItemHandle } from '../../reui/sortable';
 import { Button } from '../../ui/button';
 import { Card } from '../../ui/card';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../../ui/collapsible';
-import { useComponentEditorContext } from './context';
+import { EditorCardDepthContext, useComponentEditorContext } from './context';
 
 // マウント中のEditorCardの開閉状態
 const liveOpenStates = new Map<string, boolean>();
@@ -25,6 +32,10 @@ function hasError(node: unknown): boolean {
   if ('type' in node && typeof node.type === 'string') return true;
   return Object.entries(node).some(([key, child]) => key !== 'ref' && hasError(child));
 }
+
+const MaxDepth = 5;
+const depthBackground =
+  'bg-[color-mix(in_oklab,var(--card),black_calc(var(--editor-depth)*1%))] dark:bg-[color-mix(in_oklab,var(--card),black_calc(var(--editor-depth)*6%))]';
 
 type EditorCardProps = {
   icon: LucideIcon;
@@ -44,6 +55,7 @@ export function EditorCard({
   const { errors } = useFormState({ name: basePath });
   const invalid = hasError(get(errors, basePath));
 
+  const depth = useContext(EditorCardDepthContext);
   const isOverlay = useContext(IsOverlayContext);
   const { isDragging } = useContext(SortableItemContext);
   const [open, setOpen] = useState(
@@ -69,11 +81,12 @@ export function EditorCard({
         onOpenChange={setOpen}
         render={
           <Card
-            // 閉じていて中にエラーがあるときだけ枠線を赤くする(開いていれば各フィールドにエラーが出る)
             className={cn(
               'flex-1 min-w-0 pt-0 pb-0 gap-0',
+              depthBackground,
               !expanded && invalid && 'ring-destructive',
             )}
+            style={{ '--editor-depth': Math.min(depth, MaxDepth) } as CSSProperties}
           />
         }
       >
@@ -120,7 +133,11 @@ export function EditorCard({
             keepMounted
             className='h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-200 ease-out data-starting-style:h-0 data-ending-style:h-0'
           >
-            <Card className='rounded-t-none border-t p-4'>{children}</Card>
+            <Card className='rounded-t-none border-t bg-transparent p-4'>
+              <EditorCardDepthContext.Provider value={depth + 1}>
+                {children}
+              </EditorCardDepthContext.Provider>
+            </Card>
           </CollapsibleContent>
         )}
       </Collapsible>
