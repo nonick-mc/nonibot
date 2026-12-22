@@ -17,6 +17,9 @@ export function useComponentEditorContext() {
   return ctx;
 }
 
+/** EditorCard のネストの深さ(最上位が 0)。背景色の濃さに使う */
+export const EditorCardDepthContext = createContext(0);
+
 export const EditorResourcesContext = createContext<MessageResources>({});
 
 export function useEditorResources() {

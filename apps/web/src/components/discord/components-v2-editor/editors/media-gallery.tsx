@@ -7,7 +7,7 @@ import {
   ImagesIcon,
   LinkIcon,
   PlusIcon,
-  Trash2Icon,
+  XIcon,
 } from 'lucide-react';
 import { useRef } from 'react';
 import {
@@ -68,7 +68,7 @@ export function MediaGalleryEditor() {
                     itemIndex={itemIndex}
                   />
                   <Button onClick={() => remove(itemIndex)} size='icon-sm' variant='ghost'>
-                    <Trash2Icon className='text-destructive' />
+                    <XIcon className='text-destructive' />
                   </Button>
                 </SortableItem>
               ))}

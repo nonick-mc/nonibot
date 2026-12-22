@@ -7,10 +7,11 @@ import {
   EyeOffIcon,
   ImagesIcon,
   LayoutListIcon,
-  MinusIcon,
   PaletteIcon,
   PlusIcon,
   RectangleEllipsisIcon,
+  SeparatorHorizontalIcon,
+  SlidersHorizontalIcon,
   TypeIcon,
   XIcon,
 } from 'lucide-react';
@@ -147,7 +148,7 @@ export function ContainerEditor() {
       headerActions={
         <Popover>
           <PopoverTrigger render={<Button variant='ghost' size='icon-sm' />}>
-            <PaletteIcon />
+            <SlidersHorizontalIcon />
           </PopoverTrigger>
           <PopoverContent align='end'>
             <FieldGroup className='gap-5'>
@@ -256,7 +257,7 @@ export function ContainerEditor() {
                 <DropdownMenuItem
                   onClick={() => append(defaultComponentValues[ComponentType.Separator])}
                 >
-                  <MinusIcon />
+                  <SeparatorHorizontalIcon />
                   区切り線
                 </DropdownMenuItem>
                 <DropdownMenuItem
