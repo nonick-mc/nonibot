@@ -64,7 +64,7 @@ export function ComponentsV2EditorDialog({
     <FormProvider {...form}>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger render={children} />
-        <DialogContent className='flex flex-col max-h-[97vh] h-full sm:max-w-[98vw]'>
+        <DialogContent className='flex flex-col max-h-[97vh] h-full sm:max-w-[min(80rem,calc(100%-2rem))]'>
           <FormDevTool />
           <DialogHeader className='flex flex-col md:flex-row md:items-center'>
             <DialogTitle>メッセージを編集</DialogTitle>
