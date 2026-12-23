@@ -174,7 +174,7 @@ function createUserComponentV2Schema(
       }),
   });
 
-  const ComponentsInContainer = [
+  const ComponentsInCollapsibleItem = [
     Section,
     TextDisplay,
     MediaGallery,
@@ -182,6 +182,29 @@ function createUserComponentV2Schema(
     Separator,
     ActionRow,
   ] as const;
+
+  const CollapsibleItem = z.object({
+    label: z.string().trim().min(1, 'ラベルを入力してください。').max(100),
+    description: z
+      .string()
+      .trim()
+      .max(100)
+      .optional()
+      .transform((v) => v || undefined),
+    expanded: z.boolean().optional(),
+    components: z
+      .array(z.discriminatedUnion('type', ComponentsInCollapsibleItem))
+      .min(1, '要素が少なくとも1つ以上必要です。')
+      .max(10),
+  });
+
+  const Collapsible = z.object({
+    type: z.literal(ComponentType.Collapsible),
+    id: z.number().int().optional(),
+    items: z.array(CollapsibleItem).min(1, '項目が少なくとも1つ以上必要です。').max(10),
+  });
+
+  const ComponentsInContainer = [...ComponentsInCollapsibleItem, Collapsible] as const;
 
   const Container = z.object({
     type: z.literal(ComponentType.Container),
@@ -212,6 +235,7 @@ function createUserComponentV2Schema(
     Section,
     Button,
     ActionRow,
+    Collapsible,
     Container,
     TopLevelComponent,
   };

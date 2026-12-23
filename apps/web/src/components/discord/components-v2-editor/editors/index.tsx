@@ -2,6 +2,7 @@ import { ComponentType } from 'discord-api-types/v10';
 import { useWatch } from 'react-hook-form';
 import { ComponentEditorContext } from '../context';
 import { ActionRowEditor } from './action-row';
+import { CollapsibleEditor } from './collapsible';
 import { ContainerEditor } from './container';
 import { MediaGalleryEditor } from './media-gallery';
 import { SectionEditor } from './section';
@@ -28,6 +29,8 @@ export function ComponentEditorByType({ name, index, onRemove }: ComponentEditor
         return <MediaGalleryEditor />;
       case ComponentType.Section:
         return <SectionEditor />;
+      case ComponentType.Collapsible:
+        return <CollapsibleEditor />;
       case ComponentType.Container:
         return <ContainerEditor />;
       case ComponentType.ActionRow:

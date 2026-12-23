@@ -1,10 +1,16 @@
 'use client';
 
 import { ComponentType, SeparatorSpacingSize, ThumbnailSize } from 'discord-api-types/v10';
+import { ChevronDownIcon } from 'lucide-react';
 import { useContext } from 'react';
 import type z from 'zod';
 import type { MessageUserComponentsSchema } from '@/lib/discord/zod';
 import { cn } from '@/lib/utils';
+import {
+  CollapsibleContent,
+  CollapsibleTrigger,
+  Collapsible as ShadcnCollapsible,
+} from '../../ui/collapsible';
 import { Separator as ShadcnSeparator } from '../../ui/separator';
 import { DiscordButton } from './button';
 import { PreviewResourcesContext } from './context';
@@ -170,6 +176,51 @@ export function ActionRow({ component }: ComponentProps<ComponentType.ActionRow>
   );
 }
 
+export function Collapsible({ component }: ComponentProps<ComponentType.Collapsible>) {
+  if (!component.items.length) return null;
+
+  return (
+    <div
+      className={cn(
+        'flex flex-col',
+        'not-in-[.discord-container]:rounded-md not-in-[.discord-container]:border not-in-[.discord-container]:bg-discord-card not-in-[.discord-container]:p-4',
+        'in-[.discord-container]:not-last:border-b in-[.discord-container]:not-last:pb-2',
+      )}
+    >
+      {component.items.map((item, i) => (
+        <ShadcnCollapsible
+          // biome-ignore lint/suspicious/noArrayIndexKey: 初期状態の変更をプレビューの開閉に反映するため、expandedもkeyに含める
+          key={`${i}-${item.expanded}`}
+          defaultOpen={item.expanded}
+          className='border-b py-2 first:pt-0 last:border-b-0 last:pb-0'
+        >
+          <CollapsibleTrigger className='group flex w-full cursor-pointer items-center justify-between gap-2 text-left'>
+            <div className='min-w-0 wrap-anywhere'>
+              <div className='line-clamp-1 min-h-4.5 text-[14px] leading-4.5 font-medium'>
+                {item.label}
+              </div>
+              {item.description && (
+                <div className='line-clamp-2 text-[12px] leading-4 text-muted-foreground'>
+                  {item.description}
+                </div>
+              )}
+            </div>
+            <ChevronDownIcon className='size-4.5 shrink-0 -rotate-90 transition-transform duration-200 ease-out group-data-panel-open:rotate-0' />
+          </CollapsibleTrigger>
+          <CollapsibleContent className='h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-200 ease-in-out data-starting-style:h-0 data-ending-style:h-0'>
+            <div className='flex flex-col gap-2 pt-2'>
+              {item.components.map((child, childIndex) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: There are no usable elements other than the index
+                <ComponentV2 key={childIndex} component={child} />
+              ))}
+            </div>
+          </CollapsibleContent>
+        </ShadcnCollapsible>
+      ))}
+    </div>
+  );
+}
+
 export function Container({ component }: ComponentProps<ComponentType.Container>) {
   const accentColor = component.accent_color;
   const hasAccent = accentColor != null;
@@ -217,6 +268,8 @@ export function ComponentV2({ component }: { component: PreviewComponent }) {
       return <MediaGallery component={component} />;
     case ComponentType.Separator:
       return <Separator component={component} />;
+    case ComponentType.Collapsible:
+      return <Collapsible component={component} />;
     case ComponentType.Container:
       return <Container component={component} />;
     case ComponentType.ActionRow:

@@ -1,21 +1,8 @@
 'use client';
 
 import { ComponentType } from 'discord-api-types/v10';
-import {
-  BoxIcon,
-  ComponentIcon,
-  EyeOffIcon,
-  ImagesIcon,
-  LayoutListIcon,
-  PaletteIcon,
-  PlusIcon,
-  RectangleEllipsisIcon,
-  SeparatorHorizontalIcon,
-  SlidersHorizontalIcon,
-  TypeIcon,
-  XIcon,
-} from 'lucide-react';
-import { useFieldArray, useFormContext } from 'react-hook-form';
+import { BoxIcon, EyeOffIcon, PaletteIcon, SlidersHorizontalIcon, XIcon } from 'lucide-react';
+import { useFormContext } from 'react-hook-form';
 import {
   ColorPicker,
   ColorPickerArea,
@@ -26,7 +13,6 @@ import {
   ColorPickerSwatches,
   useColorPicker,
 } from '@/components/reui/color-picker';
-import { Sortable, SortableItem } from '@/components/reui/sortable';
 import {
   ControlledField,
   ControlledFieldError,
@@ -35,21 +21,13 @@ import {
 } from '@/components/rhf/field';
 import { ControlledSwitch } from '@/components/rhf/switch';
 import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
 import { FieldContent, FieldGroup } from '@/components/ui/field';
 import { InputGroupAddon, InputGroupButton } from '@/components/ui/input-group';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Separator } from '@/components/ui/separator';
 import { useComponentEditorContext } from '../context';
 import { EditorCard } from '../editor-card';
-import { defaultComponentValues } from '../schema';
-import { ComponentEditorByType } from './index';
+import { ComponentListField } from './component-list';
 
 const numToHex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
 const hexToNum = (hex: string) => Number.parseInt(hex.replace('#', ''), 16);
@@ -135,11 +113,6 @@ export function ContainerEditor() {
   const form = useFormContext();
   const { basePath } = useComponentEditorContext();
 
-  const { fields, append, remove, move } = useFieldArray({
-    control: form.control,
-    name: `${basePath}.components`,
-  });
-
   return (
     <EditorCard
       withSortableItemHandle
@@ -188,88 +161,11 @@ export function ContainerEditor() {
       }
     >
       <FieldGroup className='gap-5'>
-        <ControlledField control={form.control} name={`${basePath}.components`}>
-          <ControlledFieldLabel className='sr-only'>コンテナ内の要素</ControlledFieldLabel>
-          <ControlledFieldError />
-          <div className='flex flex-col gap-3'>
-            {fields.length ? (
-              <Sortable
-                className='flex flex-col gap-3'
-                value={fields.map((f) => ({ id: f.id }))}
-                onValueChange={() => {}}
-                getItemValue={(item) => item.id}
-                onMove={({ activeIndex, overIndex }) => move(activeIndex, overIndex)}
-                strategy='vertical'
-              >
-                {fields.map((field, index) => (
-                  <SortableItem key={field.id} value={field.id}>
-                    <ComponentEditorByType
-                      name={`${basePath}.components`}
-                      index={index}
-                      onRemove={() => remove(index)}
-                    />
-                  </SortableItem>
-                ))}
-              </Sortable>
-            ) : (
-              <Empty className='border border-dashed py-6'>
-                <EmptyHeader>
-                  <EmptyMedia variant='icon'>
-                    <ComponentIcon />
-                  </EmptyMedia>
-                  <EmptyTitle className='text-foreground'>要素がありません</EmptyTitle>
-                </EmptyHeader>
-              </Empty>
-            )}
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    className='sm:w-fit text-foreground'
-                    variant='outline'
-                    size='sm'
-                    disabled={fields.length >= 10}
-                  />
-                }
-              >
-                <PlusIcon />
-                要素を追加
-              </DropdownMenuTrigger>
-              <DropdownMenuContent side='bottom' align='start'>
-                <DropdownMenuItem
-                  onClick={() => append(defaultComponentValues[ComponentType.TextDisplay])}
-                >
-                  <TypeIcon />
-                  テキスト
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => append(defaultComponentValues[ComponentType.Section])}
-                >
-                  <LayoutListIcon />
-                  セクション
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => append(defaultComponentValues[ComponentType.MediaGallery])}
-                >
-                  <ImagesIcon />
-                  ギャラリー
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => append(defaultComponentValues[ComponentType.Separator])}
-                >
-                  <SeparatorHorizontalIcon />
-                  区切り線
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => append(defaultComponentValues[ComponentType.ActionRow])}
-                >
-                  <RectangleEllipsisIcon />
-                  アクション行
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        </ControlledField>
+        <ComponentListField
+          name={`${basePath}.components`}
+          label='コンテナ内の要素'
+          exclude={[ComponentType.Container]}
+        />
       </FieldGroup>
     </EditorCard>
   );

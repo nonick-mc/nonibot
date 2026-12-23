@@ -4,7 +4,15 @@ import type { MessageUserComponentsSchema } from '@/lib/discord/zod';
 
 type Component = z.input<MessageUserComponentsSchema>[number];
 type Section = Extract<Component, { type: ComponentType.Section }>;
+type Collapsible = Extract<Component, { type: ComponentType.Collapsible }>;
 type Thumbnail = Extract<Section['accessory'], { type: ComponentType.Thumbnail }>;
+
+export const defaultCollapsibleItem: Collapsible['items'][number] = {
+  label: '',
+  description: '',
+  expanded: false,
+  components: [],
+};
 
 export const defaultComponentValues: {
   [K in
@@ -13,6 +21,7 @@ export const defaultComponentValues: {
     | ComponentType.MediaGallery
     | ComponentType.Separator
     | ComponentType.Container
+    | ComponentType.Collapsible
     | ComponentType.ActionRow
     | ComponentType.Thumbnail]: Extract<Component | Thumbnail, { type: K }>;
 } = {
@@ -39,6 +48,10 @@ export const defaultComponentValues: {
     accent_color: null,
     spoiler: false,
     components: [],
+  },
+  [ComponentType.Collapsible]: {
+    type: ComponentType.Collapsible,
+    items: [defaultCollapsibleItem],
   },
   [ComponentType.ActionRow]: {
     type: ComponentType.ActionRow,
