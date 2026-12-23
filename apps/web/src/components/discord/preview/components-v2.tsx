@@ -1,13 +1,13 @@
 'use client';
 
-import { ComponentType, SeparatorSpacingSize } from 'discord-api-types/v10';
+import { ComponentType, SeparatorSpacingSize, ThumbnailSize } from 'discord-api-types/v10';
 import { useContext } from 'react';
 import type z from 'zod';
-import { PreviewResourcesContext } from './context';
 import type { MessageUserComponentsSchema } from '@/lib/discord/zod';
 import { cn } from '@/lib/utils';
 import { Separator as ShadcnSeparator } from '../../ui/separator';
 import { DiscordButton } from './button';
+import { PreviewResourcesContext } from './context';
 import { DiscordImage, resolveUrlPlaceholder } from './image';
 import { DiscordMarkdown } from './markdown';
 
@@ -25,6 +25,14 @@ export function TextDisplay({ component }: ComponentProps<ComponentType.TextDisp
     </div>
   );
 }
+
+const thumbnailSizeClasses: Record<ThumbnailSize, string> = {
+  [ThumbnailSize.LargeResponsive]: 'size-21.25 @max-[480.02px]/message:size-15',
+  [ThumbnailSize.Large]: 'size-21.25',
+  [ThumbnailSize.MediumResponsive]: 'size-15 @max-[480.02px]/message:size-10',
+  [ThumbnailSize.Medium]: 'size-15',
+  [ThumbnailSize.Small]: 'size-10',
+};
 
 export function Section({ component }: ComponentProps<ComponentType.Section>) {
   const isSingleLine =
@@ -48,7 +56,10 @@ export function Section({ component }: ComponentProps<ComponentType.Section>) {
             src={component.accessory.media.url}
             alt={component.accessory.description ?? undefined}
             spoiler={component.accessory.spoiler}
-            className='size-21.25 shrink-0'
+            className={cn(
+              'shrink-0 rounded-md',
+              thumbnailSizeClasses[component.accessory.size ?? ThumbnailSize.LargeResponsive],
+            )}
           />
         );
       default:
