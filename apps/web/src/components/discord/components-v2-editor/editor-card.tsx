@@ -91,7 +91,7 @@ export function EditorCard({
         }
       >
         <div className='flex items-center gap-3 px-4 py-2'>
-          <div className='flex-1 min-w-0 flex items-center gap-2'>
+          <div className='flex-1 min-w-0 flex items-center gap-1'>
             {withSortableItemHandle && (
               <SortableItemHandle>
                 <GripVerticalIcon className='size-4 text-muted-foreground' />
@@ -114,9 +114,9 @@ export function EditorCard({
             )}
             <div className='flex items-center gap-1'>
               {!expanded && invalid ? (
-                <CircleAlertIcon className='mt-0.5 size-4 text-destructive' />
+                <CircleAlertIcon className='size-4 text-destructive' />
               ) : (
-                <Icon className='mt-0.5 size-4 text-muted-foreground' />
+                <Icon className='size-4 text-muted-foreground' />
               )}
               <span className='text-sm font-medium shrink-0'>{title}</span>
             </div>
