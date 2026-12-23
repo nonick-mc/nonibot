@@ -65,7 +65,12 @@ export function groupChannelsByCategory(channels: InternalApiChannel[], includeC
   return { categories, groupedChannels, uncategorized };
 }
 
-type AnyComponent = { type: number; components?: AnyComponent[]; accessory?: { type: number } };
+type AnyComponent = {
+  type: number;
+  components?: AnyComponent[];
+  accessory?: { type: number };
+  items?: { components?: AnyComponent[]; media?: unknown }[];
+};
 
 /** コンポーネントのネストを含めた合計数を返す */
 export function countTotalComponents(components: AnyComponent[]): number {
@@ -73,6 +78,7 @@ export function countTotalComponents(components: AnyComponent[]): number {
     let count = 1;
     if (component.components) count += countTotalComponents(component.components);
     if (component.accessory) count += 1;
+    for (const item of component.items ?? []) count += countTotalComponents(item.components ?? []);
     return total + count;
   }, 0);
 }
