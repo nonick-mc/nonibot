@@ -5,7 +5,7 @@ import { Logo } from '@/components/logo';
 
 const menuItems = [
   {
-    title: 'Resources',
+    title: 'リソース',
     links: [
       { text: 'ダッシュボード', url: '/dashboard' },
       { text: 'ドキュメント', url: '/docs' },
@@ -14,9 +14,9 @@ const menuItems = [
     ],
   },
   {
-    title: 'Social',
+    title: 'ソーシャル',
     links: [
-      { text: 'GitHub', url: 'https://github.com/nonick-mc/nonick.js' },
+      { text: 'GitHub', url: 'https://github.com/nonick-mc/nonibot' },
       { text: 'Twitter', url: 'https://x.com/nonick_mc' },
     ],
   },
