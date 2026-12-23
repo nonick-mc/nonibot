@@ -97,16 +97,6 @@ export function EditorCard({
                 <GripVerticalIcon className='size-4 text-muted-foreground' />
               </SortableItemHandle>
             )}
-            <div className='flex items-center gap-1'>
-              {!expanded && invalid ? (
-                <CircleAlertIcon className='mt-0.5 size-4 text-destructive' />
-              ) : (
-                <Icon className='mt-0.5 size-4 text-muted-foreground' />
-              )}
-              <span className='text-sm font-medium shrink-0'>{title}</span>
-            </div>
-          </div>
-          <div className='flex items-center gap-0.5'>
             {children && (
               <CollapsibleTrigger
                 render={
@@ -119,9 +109,19 @@ export function EditorCard({
                 }
                 className='group'
               >
-                <ChevronDownIcon className='transition-transform duration-200 group-data-panel-open:rotate-180' />
+                <ChevronDownIcon className='-rotate-90 transition-transform duration-200 group-data-panel-open:rotate-0' />
               </CollapsibleTrigger>
             )}
+            <div className='flex items-center gap-1'>
+              {!expanded && invalid ? (
+                <CircleAlertIcon className='mt-0.5 size-4 text-destructive' />
+              ) : (
+                <Icon className='mt-0.5 size-4 text-muted-foreground' />
+              )}
+              <span className='text-sm font-medium shrink-0'>{title}</span>
+            </div>
+          </div>
+          <div className='flex items-center gap-0.5'>
             {headerActions}
             <Button variant='ghost' size='icon-sm' onClick={onRemove}>
               <Trash2Icon className='text-destructive' />
