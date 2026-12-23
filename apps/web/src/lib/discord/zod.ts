@@ -4,7 +4,12 @@ import {
   collectInteractiveComponents,
   isAllowedComponent,
 } from '@repo/shared';
-import { ButtonStyle, ComponentType, SeparatorSpacingSize } from 'discord-api-types/v10';
+import {
+  ButtonStyle,
+  ComponentType,
+  SeparatorSpacingSize,
+  ThumbnailSize,
+} from 'discord-api-types/v10';
 import z from 'zod';
 import emojiRegex from '@/lib/twemoji-regex';
 import { countTotalComponents } from './utils';
@@ -70,6 +75,7 @@ function createUserComponentV2Schema(
     media: UnfurledMediaItem,
     description: z.string().max(1024).nullable().optional(),
     spoiler: z.boolean().optional(),
+    size: z.enum(ThumbnailSize).optional(),
   });
 
   const MediaGallery = z.object({

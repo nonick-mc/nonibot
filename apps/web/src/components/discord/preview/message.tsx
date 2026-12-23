@@ -70,7 +70,7 @@ export function DiscordMessage({
                 )}
                 <span className='text-xs leading-none text-muted-foreground'>{timeStr}</span>
               </div>
-              <div className='max-w-150'>
+              <div className='@container/message max-w-150'>
                 {components.length > 0 && (
                   // Container・Section・TextDisplayは一番幅の広いものに揃える
                   <div className='mt-1 grid grid-cols-[auto_1fr] gap-y-2'>
