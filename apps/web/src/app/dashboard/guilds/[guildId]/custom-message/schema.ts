@@ -13,6 +13,7 @@ const componentsSchema = createMessageUserComponentsSchema(undefined, [
 const nameSchema = z.string().trim().min(1, '保存名を入力してください。').max(50);
 
 export const editorFormSchema = z.object({
+  name: nameSchema,
   components: componentsSchema,
 });
 
@@ -29,11 +30,9 @@ export const sendFormSchema = z.object({
   name: nameSchema.optional(),
 });
 
-export const updateFormSchema = z.object({
-  id: z.uuid(),
-  name: nameSchema,
-  components: componentsSchema,
-});
+export const updateFormSchema = editorFormSchema
+  .partial({ components: true })
+  .extend({ id: z.uuid() });
 
 export const deleteFormSchema = z.object({
   id: z.uuid(),

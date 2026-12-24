@@ -127,11 +127,12 @@ export const updateCustomMessage = guildActionClient
   .inputSchema(updateFormSchema)
   .action(
     async ({
-      parsedInput: { id, name, components },
+      parsedInput: { id, name, ...input },
       bindArgsParsedInputs: [guildId],
       ctx: { session },
     }) => {
       const saved = await findSavedMessage(guildId, id);
+      const components = input.components ?? saved.components;
 
       // 名前だけの変更では、Discordのメッセージを編集しない
       if (!isDeepStrictEqual(components, saved.components)) {
