@@ -10,3 +10,7 @@ export const db = drizzle({
     ...schemas,
   },
 });
+
+db.$client.on('error', (error: Error) => {
+  console.error('[postgres pool error]', error);
+});
