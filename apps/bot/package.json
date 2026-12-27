@@ -16,7 +16,7 @@
     "@repo/placeholders": "workspace:*",
     "@repo/shared": "workspace:*",
     "adm-zip": "^0.6.1",
-    "axios": "^1.21.0",
+    "axios": "^1.22.0",
     "common-tags": "^1.8.2",
     "discord.js": "^14.28.1",
     "dotenv": "^17.4.2",
