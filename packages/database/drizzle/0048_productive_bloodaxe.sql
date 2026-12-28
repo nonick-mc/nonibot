@@ -1,0 +1,2 @@
+ALTER TYPE "public"."action_type" ADD VALUE 'create_custom_message' BEFORE 'send_custom_message';--> statement-breakpoint
+ALTER TYPE "public"."action_type" ADD VALUE 'edit_sent_custom_message' BEFORE 'update_custom_message';

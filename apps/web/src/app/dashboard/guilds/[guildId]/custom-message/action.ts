@@ -3,7 +3,12 @@
 import { isDeepStrictEqual } from 'node:util';
 import { auditLog, customAction, customMessage } from '@repo/database';
 import { collectInteractiveComponents, parseCustomActionCustomId } from '@repo/shared';
-import { ChannelType, MessageFlags, PermissionFlagsBits } from 'discord-api-types/v10';
+import {
+  type APIMessageTopLevelComponent,
+  ChannelType,
+  MessageFlags,
+  PermissionFlagsBits,
+} from 'discord-api-types/v10';
 import { and, count, eq, inArray, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { db } from '@/lib/db';
@@ -16,7 +21,15 @@ import {
 import { hasPermission } from '@/lib/discord/utils';
 import { guildActionClient } from '@/lib/safe-action/client';
 import { ActionClientError } from '@/lib/safe-action/error';
-import { deleteFormSchema, maxSavedMessages, sendFormSchema, updateFormSchema } from './schema';
+import {
+  deleteFormSchema,
+  editSentFormSchema,
+  maxSavedMessages,
+  parseMessageUrl,
+  sendFormSchema,
+  sendSavedFormSchema,
+  updateFormSchema,
+} from './schema';
 
 /**
  * ボタンのカスタムアクションが、このサーバーに存在するか検証する。
@@ -59,6 +72,31 @@ const findSavedMessage = async (guildId: string, id: string) => {
   return saved;
 };
 
+/** チャンネルを検証してから、メッセージを送信する */
+async function sendToChannel(
+  guildId: string,
+  channelId: string,
+  components: APIMessageTopLevelComponent[],
+) {
+  const channels = await getChannels(guildId);
+  const channel = channels.find((ch) => ch.id === channelId);
+  if (channel?.type !== ChannelType.GuildText && channel?.type !== ChannelType.GuildAnnouncement) {
+    throw new ActionClientError('送信先のチャンネルが無効です。');
+  }
+  if (!hasPermission(channel.bot_permissions, PermissionFlagsBits.SendMessages)) {
+    throw new ActionClientError('nonibotにこのチャンネルへの送信権限がありません。');
+  }
+
+  return createChannelMessage(guildId, channelId, {
+    components,
+    flags: MessageFlags.IsComponentsV2,
+  }).catch(() => {
+    throw new ActionClientError(
+      'メッセージを送信できませんでした。nonibotの権限を確認してください。',
+    );
+  });
+}
+
 export const sendMessageAction = guildActionClient
   .inputSchema(sendFormSchema)
   .action(
@@ -69,28 +107,9 @@ export const sendMessageAction = guildActionClient
     }) => {
       await assertCustomActionsExist(guildId, components);
 
-      const channels = await getChannels(guildId);
-      const channel = channels.find((ch) => ch.id === channelId);
-      if (
-        channel?.type !== ChannelType.GuildText &&
-        channel?.type !== ChannelType.GuildAnnouncement
-      ) {
-        throw new ActionClientError('送信先のチャンネルが無効です。');
-      }
-      if (!hasPermission(channel.bot_permissions, PermissionFlagsBits.SendMessages)) {
-        throw new ActionClientError('nonibotにこのチャンネルへの送信権限がありません。');
-      }
-
       if (name) await assertSavableMessage(guildId);
 
-      const message = await createChannelMessage(guildId, channelId, {
-        components,
-        flags: MessageFlags.IsComponentsV2,
-      }).catch(() => {
-        throw new ActionClientError(
-          'メッセージを送信できませんでした。nonibotの権限を確認してください。',
-        );
-      });
+      const message = await sendToChannel(guildId, channelId, components);
 
       if (name) {
         await db
@@ -123,15 +142,78 @@ export const sendMessageAction = guildActionClient
     },
   );
 
+/** 保存した内容を、指定したチャンネルに送信する */
+export const sendSavedMessage = guildActionClient
+  .inputSchema(sendSavedFormSchema)
+  .action(
+    async ({
+      parsedInput: { id, channelId },
+      bindArgsParsedInputs: [guildId],
+      ctx: { session },
+    }) => {
+      const { name, components } = await findSavedMessage(guildId, id);
+      await assertCustomActionsExist(guildId, components);
+
+      const message = await sendToChannel(guildId, channelId, components);
+
+      await db.insert(auditLog).values({
+        guildId,
+        authorId: session.user.id,
+        targetName: 'custom_message',
+        actionType: 'send_custom_message',
+        after: { channelId, messageId: message.id, name, components },
+      });
+    },
+  );
+
+/** 送信済みのメッセージを、保存した内容で書き換える */
+export const editSentMessage = guildActionClient
+  .inputSchema(editSentFormSchema)
+  .action(
+    async ({ parsedInput: { id, url }, bindArgsParsedInputs: [guildId], ctx: { session } }) => {
+      const target = parseMessageUrl(url);
+      if (target?.guildId !== guildId) {
+        throw new ActionClientError('このサーバーのメッセージのURLを入力してください。');
+      }
+      const { channelId, messageId } = target;
+
+      const { name, components } = await findSavedMessage(guildId, id);
+      await assertCustomActionsExist(guildId, components);
+
+      // 他のユーザーが送信したメッセージは、Discordが403を返す
+      await editChannelMessage(guildId, channelId, messageId, {
+        components,
+        flags: MessageFlags.IsComponentsV2,
+      }).catch((e) => {
+        if (e?.status === 404) throw new ActionClientError('メッセージが見つかりません。');
+        if (e?.status === 403) {
+          throw new ActionClientError(
+            'メッセージを編集できませんでした。nonibotが送信したメッセージかどうかと、nonibotの権限を確認してください。',
+          );
+        }
+        throw new ActionClientError('メッセージを編集できませんでした。');
+      });
+
+      await db.insert(auditLog).values({
+        guildId,
+        authorId: session.user.id,
+        targetName: 'custom_message',
+        actionType: 'edit_sent_custom_message',
+        after: { channelId, messageId, name, components },
+      });
+    },
+  );
+
 export const updateCustomMessage = guildActionClient
   .inputSchema(updateFormSchema)
   .action(
     async ({
-      parsedInput: { id, name, ...input },
+      parsedInput: { id, ...input },
       bindArgsParsedInputs: [guildId],
       ctx: { session },
     }) => {
       const saved = await findSavedMessage(guildId, id);
+      const name = input.name ?? saved.name;
       const components = input.components ?? saved.components;
 
       // 名前だけの変更では、Discordのメッセージを編集しない

@@ -1,10 +1,11 @@
 import { ListIcon } from 'lucide-react';
 import type { MessageResources } from '@/components/discord/resources';
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
-import { MessageCard, type SavedMessage } from './message-card';
+import type { EditableMessage } from './edit-dialog';
+import { MessageCard } from './message-card';
 
 type MessageListProps = {
-  messages: SavedMessage[];
+  messages: EditableMessage[];
   resources: MessageResources;
 };
 

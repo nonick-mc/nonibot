@@ -9,13 +9,7 @@ import type { z } from 'zod';
 import { ComponentsV2EditorPanel } from '@/components/discord/components-v2-editor/panel';
 import type { MessageResources } from '@/components/discord/resources';
 import { FormDevTool } from '@/components/form';
-import {
-  ControlledField,
-  ControlledFieldError,
-  ControlledFieldLabel,
-  ControlledFieldProvider,
-} from '@/components/rhf/field';
-import { ControlledInput } from '@/components/rhf/input';
+import { ControlledFieldError, ControlledFieldProvider } from '@/components/rhf/field';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -28,6 +22,8 @@ import {
 import { Spinner } from '@/components/ui/spinner';
 import { updateCustomMessage } from './action';
 import { editorFormSchema } from './schema';
+
+const formSchema = editorFormSchema.pick({ components: true });
 
 export type EditableMessage = { id: string } & z.input<typeof editorFormSchema>;
 
@@ -59,12 +55,12 @@ function EditForm({
 }: Pick<EditDialogProps, 'message' | 'resources'> & { onSaved: () => void }) {
   const { guildId } = useParams<{ guildId: string }>();
   const form = useForm({
-    resolver: zodResolver(editorFormSchema),
-    defaultValues: { name: message.name, components: message.components },
+    resolver: zodResolver(formSchema),
+    defaultValues: { components: message.components },
   });
   const { isSubmitting } = form.formState;
 
-  async function onSubmit(values: z.infer<typeof editorFormSchema>) {
+  async function onSubmit(values: z.infer<typeof formSchema>) {
     // 通信エラーなどの例外もエラーとして扱う
     const res = await updateCustomMessage
       .bind(
@@ -83,11 +79,6 @@ function EditForm({
     <FormProvider {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className='flex flex-1 flex-col gap-4 min-h-0'>
         <FormDevTool />
-        <ControlledField control={form.control} name='name'>
-          <ControlledFieldLabel>メッセージの名前</ControlledFieldLabel>
-          <ControlledInput maxLength={50} placeholder='メッセージの名前を入力' />
-          <ControlledFieldError />
-        </ControlledField>
         <ControlledFieldProvider control={form.control} name='components'>
           <ControlledFieldError />
         </ControlledFieldProvider>

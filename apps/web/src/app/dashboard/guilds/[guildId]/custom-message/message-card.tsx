@@ -15,11 +15,10 @@ import {
 } from '@/components/ui/card';
 import { type EditableMessage, EditDialog } from './edit-dialog';
 import { MessageMenu } from './message-menu';
-
-export type SavedMessage = EditableMessage & { createdAt: Date; updatedAt: Date | null };
+import { UseMenu } from './use-menu';
 
 type MessageCardProps = {
-  message: SavedMessage;
+  message: EditableMessage;
   resources: MessageResources;
 };
 
@@ -50,6 +49,7 @@ export function MessageCard({ message, resources }: MessageCardProps) {
           <PencilIcon />
           編集
         </Button>
+        <UseMenu message={message} channels={resources.channels ?? []} />
       </CardFooter>
       <EditDialog
         message={message}

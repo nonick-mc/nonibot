@@ -30,11 +30,28 @@ export const sendFormSchema = z.object({
   name: nameSchema.optional(),
 });
 
-export const updateFormSchema = editorFormSchema
-  .partial({ components: true })
-  .extend({ id: z.uuid() });
+export const updateFormSchema = editorFormSchema.partial().extend({ id: z.uuid() });
 
 export const deleteFormSchema = z.object({
   id: z.uuid(),
   deleteDiscordMessage: z.boolean(),
+});
+
+const messageUrlRegex =
+  /^https:\/\/(?:(?:ptb|canary)\.)?discord(?:app)?\.com\/channels\/(\d{17,19})\/(\d{17,19})\/(\d{17,19})\/?$/;
+
+/** DiscordのメッセージURLからIDを取り出す。形式が違う場合は`null`を返す */
+export function parseMessageUrl(url: string) {
+  const match = messageUrlRegex.exec(url);
+  return match && { guildId: match[1], channelId: match[2], messageId: match[3] };
+}
+
+export const sendSavedFormSchema = z.object({
+  id: z.uuid(),
+  channelId: z.string().regex(SnowflakeRegex, 'チャンネルを選択してください。'),
+});
+
+export const editSentFormSchema = z.object({
+  id: z.uuid(),
+  url: z.string().trim().regex(messageUrlRegex, 'メッセージのURLを入力してください。'),
 });

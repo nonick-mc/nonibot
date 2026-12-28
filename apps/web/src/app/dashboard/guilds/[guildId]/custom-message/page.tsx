@@ -8,7 +8,7 @@ import { db } from '@/lib/db';
 import { getApplicationEmojis, getChannels, getGuildEmojis, getRoles } from '@/lib/discord/api';
 import { sortChannels, sortRoles } from '@/lib/discord/utils';
 import { CreateDialog } from './create-dialog';
-import type { SavedMessage } from './message-card';
+import type { EditableMessage } from './edit-dialog';
 import { MessageList } from './message-list';
 import { maxSavedMessages } from './schema';
 
@@ -30,7 +30,7 @@ export default async function Page({
       getRoles(guildId),
       db.query.customMessage.findMany({
         where: (message, { eq }) => eq(message.guildId, guildId),
-        columns: { id: true, name: true, components: true, createdAt: true, updatedAt: true },
+        columns: { id: true, name: true, components: true },
         orderBy: (message, { desc }) => desc(message.createdAt),
       }),
       getCustomActionAllowedComponents(guildId),
@@ -61,7 +61,7 @@ export default async function Page({
           </Button>
         </CreateDialog>
       </Header>
-      <MessageList messages={savedMessages as SavedMessage[]} resources={resources} />
+      <MessageList messages={savedMessages as EditableMessage[]} resources={resources} />
     </>
   );
 }
