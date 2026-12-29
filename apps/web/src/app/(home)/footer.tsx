@@ -16,7 +16,7 @@ const menuItems = [
   {
     title: 'Social',
     links: [
-      { text: 'GitHub', url: 'https://github.com/nonick-mc/nonick.js' },
+      { text: 'GitHub', url: Links.Repository },
       { text: 'Twitter', url: 'https://x.com/nonick_mc' },
     ],
   },

@@ -20,7 +20,7 @@ const jsonLd = {
   '@type': 'SoftwareApplication',
   name: 'nonibot',
   description,
-  url: process.env.BETTER_AUTH_URL,
+  url: Links.Website,
   image: Links.AvatarUrl,
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'Discord',
@@ -32,7 +32,7 @@ const jsonLd = {
     url: 'https://github.com/nonick-mc',
     sameAs: 'https://x.com/nonick_mc',
   },
-  sameAs: 'https://github.com/nonick-mc/nonibot',
+  sameAs: Links.Repository,
 };
 
 export default function Home() {
