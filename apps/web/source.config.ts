@@ -4,6 +4,9 @@ import { z } from 'zod';
 
 export const docs = defineDocs({
   dir: 'content/docs',
+  docs: {
+    schema: pageSchema.extend({ description: z.string() }),
+  },
 });
 
 export const blogPosts = defineCollections({
