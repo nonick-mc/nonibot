@@ -63,7 +63,7 @@ export function HeroSection() {
               alt='ダッシュボードのスクリーンショット'
               width={1202}
               height={752}
-              priority
+              fetchPriority='high'
               className={`h-auto w-full rounded-t-xl border ${theme === 'dark' ? 'hidden dark:block' : 'dark:hidden'}`}
             />
           ))}
