@@ -24,18 +24,16 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
-import { uniqueName } from '@/lib/unique-name';
 import { createCustomMessage } from './action';
 import { type EditableMessage, EditDialog } from './edit-dialog';
 import { createFormSchema } from './schema';
 
 type CreateDialogProps = {
   children: ComponentProps<typeof DialogTrigger>['render'];
-  names: string[];
   resources: MessageResources;
 };
 
-export function CreateDialog({ children, names, resources }: CreateDialogProps) {
+export function CreateDialog({ children, resources }: CreateDialogProps) {
   const [open, setOpen] = useState(false);
   const [created, setCreated] = useState<EditableMessage>();
   const [editOpen, setEditOpen] = useState(false);
@@ -49,7 +47,6 @@ export function CreateDialog({ children, names, resources }: CreateDialogProps) 
             <DialogTitle>メッセージを作成</DialogTitle>
           </DialogHeader>
           <CreateForm
-            names={names}
             onCreated={(message) => {
               setCreated(message);
               setOpen(false);
@@ -70,14 +67,11 @@ export function CreateDialog({ children, names, resources }: CreateDialogProps) 
   );
 }
 
-function CreateForm({
-  names,
-  onCreated,
-}: Pick<CreateDialogProps, 'names'> & { onCreated: (message: EditableMessage) => void }) {
+function CreateForm({ onCreated }: { onCreated: (message: EditableMessage) => void }) {
   const { guildId } = useParams<{ guildId: string }>();
   const form = useForm({
     resolver: zodResolver(createFormSchema),
-    defaultValues: { name: uniqueName('無題のメッセージ', names) },
+    defaultValues: { name: '無題のメッセージ' },
   });
   const { isSubmitting } = form.formState;
 

@@ -58,7 +58,7 @@ function EditForm({
     resolver: zodResolver(formSchema),
     defaultValues: { components: message.components },
   });
-  const { isSubmitting } = form.formState;
+  const { isDirty, isSubmitting } = form.formState;
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     // 通信エラーなどの例外もエラーとして扱う
@@ -94,7 +94,7 @@ function EditForm({
                 >
                   キャンセル
                 </DialogClose>
-                <Button type='submit' className='max-sm:flex-1' disabled={isSubmitting}>
+                <Button type='submit' className='max-sm:flex-1' disabled={!isDirty || isSubmitting}>
                   {isSubmitting ? <Spinner /> : <SaveIcon />}
                   保存
                 </Button>
