@@ -1,5 +1,9 @@
 import { customActionAllowedComponent } from '@repo/shared';
-import { type APIMessageTopLevelComponent, ComponentType } from 'discord-api-types/v10';
+import {
+  type APIMessageTopLevelComponent,
+  ComponentType,
+  SeparatorSpacingSize,
+} from 'discord-api-types/v10';
 import { z } from 'zod';
 import { createMessageUserComponentsSchema, SnowflakeRegex } from '@/lib/discord/zod';
 
@@ -10,7 +14,24 @@ export const maxSavedMessages = 20;
 
 /** 作成したメッセージの初期値 */
 export const defaultComponents: APIMessageTopLevelComponent[] = [
-  { type: ComponentType.TextDisplay, content: 'メッセージの内容を編集してください。' },
+  {
+    type: ComponentType.Container,
+    accent_color: 2384875,
+    spoiler: false,
+    components: [
+      {
+        type: ComponentType.TextDisplay,
+        content:
+          '### カスタムメッセージへようこそ！\n画面左（モバイルデバイスの場合は「エディター」タブ）から、メッセージの内容を編集してください。',
+      },
+      { type: ComponentType.Separator, divider: true, spacing: SeparatorSpacingSize.Large },
+      {
+        type: ComponentType.TextDisplay,
+        content:
+          '「保存」ボタンでメッセージを保存した後、「メッセージを使用」ボタンから、以下の操作を行うことが出来ます。\n* カスタムメッセージを特定のチャンネルに送信する\n* nonibotが送信したメッセージを編集する',
+      },
+    ],
+  },
 ];
 
 const componentsSchema = createMessageUserComponentsSchema(undefined, [
