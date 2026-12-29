@@ -5,7 +5,10 @@ import { z } from 'zod';
 export const docs = defineDocs({
   dir: 'content/docs',
   docs: {
-    schema: pageSchema.extend({ description: z.string() }),
+    schema: pageSchema.extend({
+      description: z.string(),
+      lastModified: z.iso.date().or(z.date()),
+    }),
   },
 });
 
