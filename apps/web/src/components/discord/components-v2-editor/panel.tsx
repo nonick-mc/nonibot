@@ -1,15 +1,4 @@
-import { ComponentType } from 'discord-api-types/v10';
-import {
-  BoxIcon,
-  EyeIcon,
-  ImagesIcon,
-  LayoutListIcon,
-  PencilIcon,
-  PlusIcon,
-  RectangleEllipsisIcon,
-  SeparatorHorizontalIcon,
-  TypeIcon,
-} from 'lucide-react';
+import { EyeIcon, PencilIcon, PlusIcon } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { useFieldArray, useFormContext, Watch } from 'react-hook-form';
 import type { z } from 'zod';
@@ -17,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -27,6 +15,7 @@ import { DiscordMessage } from '../preview/message';
 import type { MessageResources } from '../resources';
 import { ComponentsV2Editor } from '.';
 import { EditorResourcesContext } from './context';
+import { AddComponentMenuItems } from './editors/component-list';
 import { defaultComponentValues } from './schema';
 
 type ComponentsV2EditorPanelProps = {
@@ -46,15 +35,6 @@ export function ComponentsV2EditorPanel({ resources = {}, footer }: ComponentsV2
     control: form.control,
     name: 'components',
   });
-  const add = (
-    type:
-      | ComponentType.TextDisplay
-      | ComponentType.Section
-      | ComponentType.MediaGallery
-      | ComponentType.Separator
-      | ComponentType.ActionRow
-      | ComponentType.Container,
-  ) => append(defaultComponentValues[type]);
 
   const addMenu = (
     <DropdownMenu>
@@ -67,30 +47,7 @@ export function ComponentsV2EditorPanel({ resources = {}, footer }: ComponentsV2
         }
       />
       <DropdownMenuContent side='top' align='start'>
-        <DropdownMenuItem onClick={() => add(ComponentType.TextDisplay)}>
-          <TypeIcon />
-          テキスト
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => add(ComponentType.Section)}>
-          <LayoutListIcon />
-          セクション
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => add(ComponentType.MediaGallery)}>
-          <ImagesIcon />
-          ギャラリー
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => add(ComponentType.Separator)}>
-          <SeparatorHorizontalIcon />
-          区切り線
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => add(ComponentType.ActionRow)}>
-          <RectangleEllipsisIcon />
-          アクション行
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => add(ComponentType.Container)}>
-          <BoxIcon />
-          コンテナ
-        </DropdownMenuItem>
+        <AddComponentMenuItems onAdd={(type) => append(defaultComponentValues[type])} />
       </DropdownMenuContent>
     </DropdownMenu>
   );

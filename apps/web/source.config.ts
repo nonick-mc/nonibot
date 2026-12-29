@@ -4,6 +4,12 @@ import { z } from 'zod';
 
 export const docs = defineDocs({
   dir: 'content/docs',
+  docs: {
+    schema: pageSchema.extend({
+      description: z.string(),
+      lastModified: z.iso.date().or(z.date()),
+    }),
+  },
 });
 
 export const blogPosts = defineCollections({

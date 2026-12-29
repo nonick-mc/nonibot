@@ -15,7 +15,11 @@ export function Reveal({ children, delay = 0, className }: RevealProps) {
 
   return (
     <motion.div
-      className={cn('[overflow-anchor:none]', className)}
+      // SSRのHTMLにはinitialのopacity: 0が入るため、JS無効時はCSSで表示する
+      className={cn(
+        '[overflow-anchor:none] noscript:transform-none! noscript:opacity-100!',
+        className,
+      )}
       initial={{ opacity: 0, y: reduceMotion ? 0 : 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}

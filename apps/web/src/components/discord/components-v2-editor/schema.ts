@@ -1,10 +1,18 @@
-import { ComponentType, SeparatorSpacingSize } from 'discord-api-types/v10';
+import { ComponentType, SeparatorSpacingSize, ThumbnailSize } from 'discord-api-types/v10';
 import type z from 'zod';
 import type { MessageUserComponentsSchema } from '@/lib/discord/zod';
 
 type Component = z.input<MessageUserComponentsSchema>[number];
 type Section = Extract<Component, { type: ComponentType.Section }>;
+type Collapsible = Extract<Component, { type: ComponentType.Collapsible }>;
 type Thumbnail = Extract<Section['accessory'], { type: ComponentType.Thumbnail }>;
+
+export const defaultCollapsibleItem: Collapsible['items'][number] = {
+  label: '',
+  description: '',
+  expanded: false,
+  components: [],
+};
 
 export const defaultComponentValues: {
   [K in
@@ -13,6 +21,7 @@ export const defaultComponentValues: {
     | ComponentType.MediaGallery
     | ComponentType.Separator
     | ComponentType.Container
+    | ComponentType.Collapsible
     | ComponentType.ActionRow
     | ComponentType.Thumbnail]: Extract<Component | Thumbnail, { type: K }>;
 } = {
@@ -40,6 +49,10 @@ export const defaultComponentValues: {
     spoiler: false,
     components: [],
   },
+  [ComponentType.Collapsible]: {
+    type: ComponentType.Collapsible,
+    items: [defaultCollapsibleItem],
+  },
   [ComponentType.ActionRow]: {
     type: ComponentType.ActionRow,
     components: [],
@@ -48,5 +61,6 @@ export const defaultComponentValues: {
     type: ComponentType.Thumbnail,
     media: { url: '' },
     spoiler: false,
+    size: ThumbnailSize.LargeResponsive,
   },
 };

@@ -1,13 +1,19 @@
 'use client';
 
-import { ComponentType, SeparatorSpacingSize } from 'discord-api-types/v10';
+import { ComponentType, SeparatorSpacingSize, ThumbnailSize } from 'discord-api-types/v10';
+import { ChevronDownIcon } from 'lucide-react';
 import { useContext } from 'react';
 import type z from 'zod';
-import { PreviewResourcesContext } from './context';
 import type { MessageUserComponentsSchema } from '@/lib/discord/zod';
 import { cn } from '@/lib/utils';
+import {
+  CollapsibleContent,
+  CollapsibleTrigger,
+  Collapsible as ShadcnCollapsible,
+} from '../../ui/collapsible';
 import { Separator as ShadcnSeparator } from '../../ui/separator';
 import { DiscordButton } from './button';
+import { PreviewResourcesContext } from './context';
 import { DiscordImage, resolveUrlPlaceholder } from './image';
 import { DiscordMarkdown } from './markdown';
 
@@ -25,6 +31,14 @@ export function TextDisplay({ component }: ComponentProps<ComponentType.TextDisp
     </div>
   );
 }
+
+const thumbnailSizeClasses: Record<ThumbnailSize, string> = {
+  [ThumbnailSize.LargeResponsive]: 'size-21.25 @max-[480.02px]/message:size-15',
+  [ThumbnailSize.Large]: 'size-21.25',
+  [ThumbnailSize.MediumResponsive]: 'size-15 @max-[480.02px]/message:size-10',
+  [ThumbnailSize.Medium]: 'size-15',
+  [ThumbnailSize.Small]: 'size-10',
+};
 
 export function Section({ component }: ComponentProps<ComponentType.Section>) {
   const isSingleLine =
@@ -48,7 +62,10 @@ export function Section({ component }: ComponentProps<ComponentType.Section>) {
             src={component.accessory.media.url}
             alt={component.accessory.description ?? undefined}
             spoiler={component.accessory.spoiler}
-            className='size-21.25 shrink-0'
+            className={cn(
+              'shrink-0 rounded-md',
+              thumbnailSizeClasses[component.accessory.size ?? ThumbnailSize.LargeResponsive],
+            )}
           />
         );
       default:
@@ -159,6 +176,51 @@ export function ActionRow({ component }: ComponentProps<ComponentType.ActionRow>
   );
 }
 
+export function Collapsible({ component }: ComponentProps<ComponentType.Collapsible>) {
+  if (!component.items.length) return null;
+
+  return (
+    <div
+      className={cn(
+        'flex flex-col',
+        'not-in-[.discord-container]:rounded-md not-in-[.discord-container]:border not-in-[.discord-container]:bg-discord-card not-in-[.discord-container]:p-4',
+        'in-[.discord-container]:not-last:border-b in-[.discord-container]:not-last:pb-2',
+      )}
+    >
+      {component.items.map((item, i) => (
+        <ShadcnCollapsible
+          // biome-ignore lint/suspicious/noArrayIndexKey: 初期状態の変更をプレビューの開閉に反映するため、expandedもkeyに含める
+          key={`${i}-${item.expanded}`}
+          defaultOpen={item.expanded}
+          className='border-b py-2 first:pt-0 last:border-b-0 last:pb-0'
+        >
+          <CollapsibleTrigger className='group flex w-full cursor-pointer items-center justify-between gap-2 text-left'>
+            <div className='min-w-0 wrap-anywhere'>
+              <div className='line-clamp-1 min-h-4.5 text-[14px] leading-4.5 font-medium'>
+                {item.label}
+              </div>
+              {item.description && (
+                <div className='line-clamp-2 text-[12px] leading-4 text-muted-foreground'>
+                  {item.description}
+                </div>
+              )}
+            </div>
+            <ChevronDownIcon className='size-4.5 shrink-0 -rotate-90 transition-transform duration-200 ease-out group-data-panel-open:rotate-0' />
+          </CollapsibleTrigger>
+          <CollapsibleContent className='h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-200 ease-in-out data-starting-style:h-0 data-ending-style:h-0'>
+            <div className='flex flex-col gap-2 pt-2'>
+              {item.components.map((child, childIndex) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: There are no usable elements other than the index
+                <ComponentV2 key={childIndex} component={child} />
+              ))}
+            </div>
+          </CollapsibleContent>
+        </ShadcnCollapsible>
+      ))}
+    </div>
+  );
+}
+
 export function Container({ component }: ComponentProps<ComponentType.Container>) {
   const accentColor = component.accent_color;
   const hasAccent = accentColor != null;
@@ -206,6 +268,8 @@ export function ComponentV2({ component }: { component: PreviewComponent }) {
       return <MediaGallery component={component} />;
     case ComponentType.Separator:
       return <Separator component={component} />;
+    case ComponentType.Collapsible:
+      return <Collapsible component={component} />;
     case ComponentType.Container:
       return <Container component={component} />;
     case ComponentType.ActionRow:

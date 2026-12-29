@@ -63,7 +63,7 @@ export function DeleteDialog({
           <AlertDialogTitle>アクションを削除しますか？</AlertDialogTitle>
           <AlertDialogDescription>
             アクション<span className='font-bold'>「{name}」</span>
-            を削除しますか？この操作は元に戻せません。
+            を削除しますか？この操作は元に戻せません。送信済みのメッセージにあるボタンも使用できなくなります。
           </AlertDialogDescription>
         </AlertDialogHeader>
         {usageCount > 0 && (
@@ -71,8 +71,7 @@ export function DeleteDialog({
             <TriangleAlertIcon />
             <AlertTitle>使用中のメッセージがあります</AlertTitle>
             <AlertDescription>
-              このアクションは、{usageCount}件
-              の保存されたメッセージで使用中です。削除すると、メッセージのボタンは動作しなくなります。
+              {`このアクションは、${usageCount}件の保存されたメッセージで使用中です。削除すると、メッセージからボタンを取り除くまで送信できなくなります。`}
             </AlertDescription>
           </Alert>
         )}
