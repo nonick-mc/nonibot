@@ -48,7 +48,7 @@ export function DeleteDialog({ id, name, open, onOpenChange }: DeleteDialogProps
           <AlertDialogTitle>保存済みのメッセージを削除しますか？</AlertDialogTitle>
           <AlertDialogDescription>
             メッセージ<span className='font-bold'>「{name}」</span>
-            を削除しますか？この操作は元に戻せません。送信済みのメッセージは削除されず、ボタンも引き続き使用できます。
+            を削除しますか？この操作は元に戻せません。（送信済みのメッセージは削除されません）
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
