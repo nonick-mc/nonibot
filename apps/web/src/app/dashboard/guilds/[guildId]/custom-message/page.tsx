@@ -50,14 +50,10 @@ export default async function Page({
         title='カスタムメッセージ'
         description={`最大${maxSavedMessages}件のメッセージを保存できます。（残り${Math.max(maxSavedMessages - savedMessages.length, 0)}件）`}
       >
-        <CreateDialog
-          {...resources}
-          isFull={savedMessages.length >= maxSavedMessages}
-          names={savedMessages.map((m) => m.name)}
-        >
-          <Button>
+        <CreateDialog names={savedMessages.map((m) => m.name)} resources={resources}>
+          <Button disabled={savedMessages.length >= maxSavedMessages}>
             <PlusIcon />
-            メッセージを送信する
+            メッセージを作成する
           </Button>
         </CreateDialog>
       </Header>
