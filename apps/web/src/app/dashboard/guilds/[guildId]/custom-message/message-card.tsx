@@ -39,14 +39,14 @@ export function MessageCard({ message, resources }: MessageCardProps) {
             <DiscordMessage
               components={message.components}
               resources={resources}
-              className='border-0 p-4'
+              className='border-0 p-4 zoom-90'
             />
           </div>
         </div>
       </CardContent>
       <CardFooter className='gap-2'>
         <Button className='flex-1' variant='outline' onClick={() => setEditOpen(true)}>
-          <PencilIcon />
+          <PencilIcon className='mt-0.5' />
           編集
         </Button>
         <UseMenu message={message} channels={resources.channels ?? []} />
