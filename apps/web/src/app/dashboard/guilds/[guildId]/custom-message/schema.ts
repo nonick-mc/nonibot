@@ -28,7 +28,7 @@ export const defaultComponents: APIMessageTopLevelComponent[] = [
       {
         type: ComponentType.TextDisplay,
         content:
-          '「保存」ボタンでメッセージを保存した後、「メッセージを使用」ボタンから、以下の操作を行うことが出来ます。\n* カスタムメッセージを特定のチャンネルに送信する\n* nonibotが送信したメッセージを編集する',
+          '「保存」ボタンでメッセージを保存した後、「送信」ボタンとその右のメニューから、以下の操作を行うことが出来ます。\n* カスタムメッセージを特定のチャンネルに送信する\n* nonibotが送信したメッセージを編集する',
       },
     ],
   },

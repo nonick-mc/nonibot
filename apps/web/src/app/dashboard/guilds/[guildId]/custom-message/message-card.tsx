@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/card';
 import { type EditableMessage, EditDialog } from './edit-dialog';
 import { MessageMenu } from './message-menu';
-import { UseMenu } from './use-menu';
+import { SendButtonGroup } from './send-button-group';
 
 type MessageCardProps = {
   message: EditableMessage;
@@ -49,7 +49,7 @@ export function MessageCard({ message, resources }: MessageCardProps) {
           <PencilIcon className='mt-0.5' />
           編集
         </Button>
-        <UseMenu message={message} channels={resources.channels ?? []} />
+        <SendButtonGroup message={message} channels={resources.channels ?? []} />
       </CardFooter>
       <EditDialog
         message={message}
