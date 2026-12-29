@@ -1,12 +1,7 @@
 import { Links } from '@repo/shared/constants';
+import { ChevronDownIcon } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@/components/ui/accordion';
 import { Card, CardContent } from '@/components/ui/card';
 import { Reveal } from '../reveal';
 
@@ -80,18 +75,19 @@ export function FaqSection() {
       <Reveal delay={0.1}>
         <Card>
           <CardContent>
-            <Accordion>
-              {items.map((item) => (
-                <AccordionItem key={item.question}>
-                  <AccordionTrigger className='font-semibold hover:no-underline py-5'>
-                    {item.question}
-                  </AccordionTrigger>
-                  <AccordionContent className='text-muted-foreground py-3'>
-                    {item.answer}
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
+            {items.map((item) => (
+              <details
+                key={item.question}
+                name='faq'
+                className='group/faq border-b last:border-b-0 [interpolate-size:allow-keywords] details-content:h-0 details-content:overflow-hidden details-content:transition-[height,content-visibility] details-content:transition-discrete details-content:duration-200 details-content:ease-out open:details-content:h-auto'
+              >
+                <summary className='flex cursor-pointer list-none items-center justify-between gap-2 py-5 text-sm font-semibold [&::-webkit-details-marker]:hidden'>
+                  {item.question}
+                  <ChevronDownIcon className='size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open/faq:rotate-180' />
+                </summary>
+                <div className='pt-3 pb-5 text-muted-foreground'>{item.answer}</div>
+              </details>
+            ))}
           </CardContent>
         </Card>
       </Reveal>

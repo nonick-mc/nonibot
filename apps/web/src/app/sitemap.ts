@@ -9,7 +9,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE_URL}/blog` },
     { url: `${BASE_URL}/tos` },
     { url: `${BASE_URL}/privacy-policy` },
-    ...source.getPages().map((page) => ({ url: `${BASE_URL}${page.url}` })),
+    ...source.getPages().map((page) => ({
+      url: `${BASE_URL}${page.url}`,
+      lastModified: new Date(page.data.lastModified),
+    })),
     ...blog.getPages().map((page) => ({
       url: `${BASE_URL}${page.url}`,
       lastModified: new Date(page.data.date),
