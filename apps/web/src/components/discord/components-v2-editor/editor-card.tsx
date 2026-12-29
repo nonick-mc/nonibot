@@ -123,7 +123,7 @@ export function EditorCard({
           </div>
           <div className='flex items-center gap-0.5'>
             {headerActions}
-            <Button variant='ghost' size='icon-sm' onClick={onRemove}>
+            <Button variant='ghost' size='icon-sm' aria-label={`${title}を削除`} onClick={onRemove}>
               <Trash2Icon className='text-destructive' />
             </Button>
           </div>

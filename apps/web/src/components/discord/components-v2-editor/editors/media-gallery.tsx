@@ -67,7 +67,12 @@ export function MediaGalleryEditor() {
                     basePath={basePath}
                     itemIndex={itemIndex}
                   />
-                  <Button onClick={() => remove(itemIndex)} size='icon-sm' variant='ghost'>
+                  <Button
+                    onClick={() => remove(itemIndex)}
+                    size='icon-sm'
+                    variant='ghost'
+                    aria-label={`画像${itemIndex + 1}を削除`}
+                  >
                     <XIcon className='text-destructive' />
                   </Button>
                 </SortableItem>
@@ -128,6 +133,8 @@ function MediaGalleryItemUrlField({ control, basePath, itemIndex }: MediaGallery
                       <InputGroupButton
                         onClick={() => field.onChange(!field.value)}
                         size='icon-xs'
+                        aria-label='ネタバレ添付ファイル'
+                        aria-pressed={Boolean(field.value)}
                       />
                     }
                   >

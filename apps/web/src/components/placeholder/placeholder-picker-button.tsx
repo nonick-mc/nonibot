@@ -76,7 +76,11 @@ export function PlaceholderPickerButton({
     >
       <Tooltip>
         <TooltipTrigger
-          render={<DropdownMenuTrigger render={<InputGroupButton size='icon-xs' />} />}
+          render={
+            <DropdownMenuTrigger
+              render={<InputGroupButton size='icon-xs' aria-label='プレースホルダー' />}
+            />
+          }
         >
           <BracesIcon />
         </TooltipTrigger>

@@ -293,6 +293,7 @@ function CategoriesField({
                       onClick={() => remove(index)}
                       size='icon-sm'
                       variant='ghost'
+                      aria-label={`カテゴリ${index + 1}を削除`}
                       disabled={disabled}
                     >
                       <Trash2Icon className='text-destructive' />
