@@ -3,6 +3,7 @@ import defaultMdxComponents from 'fumadocs-ui/mdx';
 import { ArrowLeftIcon } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { JsonLd } from '@/components/json-ld';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { blog } from '@/lib/source';
@@ -16,6 +17,16 @@ export default async function Page(props: { params: Promise<{ slug: string }> })
 
   return (
     <main className='container max-w-200 mx-auto py-8'>
+      <JsonLd
+        data={{
+          '@type': 'BlogPosting',
+          headline: page.data.title,
+          description: page.data.description,
+          url: new URL(page.url, process.env.BETTER_AUTH_URL).href,
+          datePublished: new Date(page.data.date).toISOString().slice(0, 10),
+          author: { '@type': 'Person', name: page.data.author },
+        }}
+      />
       <div className='w-full flex flex-col gap-6'>
         <Button
           className='mr-auto'

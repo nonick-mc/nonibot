@@ -2,6 +2,7 @@ import { DocsBody, DocsDescription, DocsPage, DocsTitle } from 'fumadocs-ui/layo
 import { createRelativeLink } from 'fumadocs-ui/mdx';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { JsonLd } from '@/components/json-ld';
 import { getMDXComponents } from '@/components/mdx';
 import { source } from '@/lib/source';
 
@@ -11,9 +12,25 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
   if (!page) notFound();
 
   const MDX = page.data.body;
+  const breadcrumbs = [
+    { name: 'nonibot', url: '/' },
+    { name: 'ドキュメント', url: '/docs' },
+    ...(page.slugs.length > 0 ? [{ name: page.data.title, url: page.url }] : []),
+  ];
 
   return (
     <DocsPage toc={page.data.toc} full={page.data.full}>
+      <JsonLd
+        data={{
+          '@type': 'BreadcrumbList',
+          itemListElement: breadcrumbs.map(({ name, url }, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            name,
+            item: new URL(url, process.env.BETTER_AUTH_URL).href,
+          })),
+        }}
+      />
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription>{page.data.description}</DocsDescription>
       <DocsBody>
