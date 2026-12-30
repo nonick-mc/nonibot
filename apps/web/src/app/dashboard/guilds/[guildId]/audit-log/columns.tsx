@@ -57,6 +57,8 @@ export const actionTypeTexts: Record<AuditLog['actionType'], string> = {
   edit_sent_custom_message: '送信済みのメッセージを編集しました',
   update_custom_message: 'メッセージを更新しました',
   delete_custom_message: 'メッセージを削除しました',
+  pin_custom_message: 'メッセージを固定しました',
+  unpin_custom_message: 'メッセージの固定を解除しました',
   create_custom_action: 'アクションを作成しました',
   update_custom_action: 'アクションを更新しました',
   delete_custom_action: 'アクションを削除しました',

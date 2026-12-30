@@ -15,9 +15,10 @@ import { RenameDialog } from './rename-dialog';
 type MessageMenuProps = {
   id: string;
   name: string;
+  pinned: boolean;
 };
 
-export function MessageMenu({ id, name }: MessageMenuProps) {
+export function MessageMenu({ id, name, pinned }: MessageMenuProps) {
   const [renameOpen, setRenameOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
@@ -48,7 +49,13 @@ export function MessageMenu({ id, name }: MessageMenuProps) {
         </DropdownMenuContent>
       </DropdownMenu>
       <RenameDialog id={id} name={name} open={renameOpen} onOpenChange={setRenameOpen} />
-      <DeleteDialog id={id} name={name} open={deleteOpen} onOpenChange={setDeleteOpen} />
+      <DeleteDialog
+        id={id}
+        name={name}
+        pinned={pinned}
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+      />
     </>
   );
 }

@@ -22,7 +22,7 @@ export default async function Page({
   const { guildId } = await params;
   await verifyDashboardAccessPermission(guildId);
 
-  const [channels, guildEmojis, applicationEmojis, roles, savedMessages, allowedComponents] =
+  const [channels, guildEmojis, applicationEmojis, roles, savedMessages, pins, allowedComponents] =
     await Promise.all([
       getChannels(guildId),
       getGuildEmojis(guildId),
@@ -32,6 +32,11 @@ export default async function Page({
         where: (message, { eq }) => eq(message.guildId, guildId),
         columns: { id: true, name: true, components: true },
         orderBy: (message, { desc }) => desc(message.createdAt),
+      }),
+      db.query.customMessagePin.findMany({
+        where: (pin, { eq }) => eq(pin.guildId, guildId),
+        columns: { channelId: true, customMessageId: true },
+        orderBy: (pin, { asc }) => asc(pin.createdAt),
       }),
       getCustomActionAllowedComponents(guildId),
     ]);
@@ -57,7 +62,11 @@ export default async function Page({
           </Button>
         </CreateDialog>
       </Header>
-      <MessageList messages={savedMessages as EditableMessage[]} resources={resources} />
+      <MessageList
+        messages={savedMessages as EditableMessage[]}
+        pins={pins}
+        resources={resources}
+      />
     </>
   );
 }

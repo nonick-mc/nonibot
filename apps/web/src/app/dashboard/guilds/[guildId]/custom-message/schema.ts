@@ -2,6 +2,7 @@ import { customActionAllowedComponent } from '@repo/shared';
 import {
   type APIMessageTopLevelComponent,
   ComponentType,
+  PermissionFlagsBits,
   SeparatorSpacingSize,
 } from 'discord-api-types/v10';
 import { z } from 'zod';
@@ -9,10 +10,8 @@ import { createMessageUserComponentsSchema, SnowflakeRegex } from '@/lib/discord
 
 z.config(z.locales.ja());
 
-/** 保存できるメッセージの上限 */
 export const maxSavedMessages = 20;
 
-/** 作成したメッセージの初期値 */
 export const defaultComponents: APIMessageTopLevelComponent[] = [
   {
     type: ComponentType.Container,
@@ -28,7 +27,7 @@ export const defaultComponents: APIMessageTopLevelComponent[] = [
       {
         type: ComponentType.TextDisplay,
         content:
-          '「保存」ボタンでメッセージを保存した後、「送信」ボタンとその右のメニューから、以下の操作を行うことが出来ます。\n* カスタムメッセージを特定のチャンネルに送信する\n* nonibotが送信したメッセージを編集する',
+          '「保存」ボタンでメッセージを保存した後、「送信」ボタンとその右のメニューから、以下の操作を行うことが出来ます。\n* カスタムメッセージを特定のチャンネルに送信する\n* nonibotが送信したメッセージを編集する\n* メッセージを特定のチャンネルに固定する',
       },
     ],
   },
@@ -65,6 +64,14 @@ export const sendSavedFormSchema = z.object({
   id: z.uuid(),
   channelId: z.string().regex(SnowflakeRegex, 'チャンネルを選択してください。'),
 });
+
+export const unpinFormSchema = sendSavedFormSchema;
+
+export const pinRequiredPermissions = [
+  PermissionFlagsBits.ViewChannel,
+  PermissionFlagsBits.SendMessages,
+  PermissionFlagsBits.ReadMessageHistory,
+];
 
 export const editSentFormSchema = z.object({
   id: z.uuid(),
