@@ -12,7 +12,6 @@ import type { InferSelectModel } from 'drizzle-orm';
 import { PencilIcon } from 'lucide-react';
 import { useRef } from 'react';
 import { FormProvider, useForm, useWatch, Watch } from 'react-hook-form';
-import { toast } from 'sonner';
 import type { z } from 'zod';
 import { DiscordMessage } from '@/components/discord/preview/message';
 import type { MessageResources } from '@/components/discord/resources';
@@ -34,6 +33,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FieldContent, FieldDescription, FieldGroup, FieldSeparator } from '@/components/ui/field';
 import { InputGroup, InputGroupAddon } from '@/components/ui/input-group';
 import { SelectContent, SelectGroup, SelectItem, SelectValue } from '@/components/ui/select';
+import { submitSetting } from '@/lib/run-action';
 import { DeleteRuleDialog } from '../_dialogs/delete-rule-dialog';
 import { updateRuleAction } from '../action';
 import { ArchiveDurationOptions, ThreadStateOptions } from '../constants';
@@ -74,14 +74,6 @@ export function SettingForm({
   const messageEnabled = useWatch({ control, name: 'messageEnabled' });
   const messageDisabled = fieldsDisabled || !messageEnabled;
 
-  async function onSubmit(values: z.infer<typeof updateRuleFormSchema>) {
-    const res = await bindUpdateRuleAction(values);
-    if (res.serverError || res.validationErrors) {
-      return toast.error('設定の更新中に問題が発生しました。時間をおいて再度お試しください。');
-    }
-    form.reset(values);
-  }
-
   const resources: MessageResources = {
     roles: roles.filter((role) => role.id !== rule.guildId),
     channels,
@@ -93,7 +85,10 @@ export function SettingForm({
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className='flex flex-col gap-6 pb-24'>
+      <form
+        onSubmit={submitSetting(form, bindUpdateRuleAction)}
+        className='flex flex-col gap-6 pb-24'
+      >
         <Card className='bg-card/50'>
           <CardContent>
             <FieldGroup>

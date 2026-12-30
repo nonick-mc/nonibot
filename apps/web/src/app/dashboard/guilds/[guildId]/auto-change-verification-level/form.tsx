@@ -7,7 +7,6 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Fragment } from 'react';
 import { FormProvider, useForm, Watch } from 'react-hook-form';
-import { toast } from 'sonner';
 import type z from 'zod';
 import { FormChangePublisher, FormDevTool } from '@/components/form';
 import { ControlledChannelSelect } from '@/components/rhf/channel-select';
@@ -33,6 +32,7 @@ import {
 } from '@/components/ui/field';
 import { InputGroup, InputGroupAddon } from '@/components/ui/input-group';
 import { SelectContent, SelectGroup, SelectItem, SelectValue } from '@/components/ui/select';
+import { submitSetting } from '@/lib/run-action';
 import { updateSettingAction } from './action';
 import { formSchema } from './schema';
 
@@ -124,17 +124,12 @@ export function SettingForm({ channels, defaultValues }: FormProps) {
     defaultValues,
   });
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
-    const res = await bindUpdateSettingAction(values);
-    if (res.serverError || res.validationErrors) {
-      return toast.error('設定の更新中に問題が発生しました。時間をおいて再度お試しください。');
-    }
-    form.reset(values);
-  }
-
   return (
     <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className='flex flex-col gap-6 pb-24'>
+      <form
+        onSubmit={submitSetting(form, bindUpdateSettingAction)}
+        className='flex flex-col gap-6 pb-24'
+      >
         <Card className='bg-card/50'>
           <CardContent>
             <FieldGroup>

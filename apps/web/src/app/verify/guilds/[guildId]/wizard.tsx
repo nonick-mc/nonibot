@@ -5,9 +5,7 @@ import type { InternalApiGuild } from '@repo/shared/types';
 import { CDNRoutes, ImageFormat, RouteBases } from 'discord-api-types/v10';
 import { domAnimation, LazyMotion, m } from 'framer-motion';
 import { ArrowRightIcon, CheckCircle2Icon } from 'lucide-react';
-import { DEFAULT_SERVER_ERROR_MESSAGE } from 'next-safe-action';
 import { type ReactNode, useState } from 'react';
-import { toast } from 'sonner';
 import { Stepper, StepperContent, StepperPanel } from '@/components/reui/stepper';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -20,6 +18,7 @@ import {
 } from '@/components/ui/empty';
 import { Spinner } from '@/components/ui/spinner';
 import { authClient } from '@/lib/auth-client';
+import { runAction } from '@/lib/run-action';
 import { verifyAction } from './action';
 
 export function VerificationWizard({
@@ -147,17 +146,13 @@ function CaptchaStep({
     if (!token) return;
 
     setIsPending(true);
-    const res = await verifyAction.bind(null, guildId)({ turnstileToken: token });
+    const res = await runAction(
+      verifyAction.bind(null, guildId)({ turnstileToken: token }),
+      '認証中に問題が発生しました。時間をおいて再度お試しください。',
+    );
     setIsPending(false);
 
-    if (res.serverError || res.validationErrors) {
-      onBack();
-      return toast.error(
-        !res.serverError || res.serverError === DEFAULT_SERVER_ERROR_MESSAGE
-          ? '認証中に問題が発生しました。時間をおいて再度お試しください。'
-          : res.serverError,
-      );
-    }
+    if (!res) return onBack();
     onNext();
   }
 

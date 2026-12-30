@@ -20,6 +20,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
+import { runAction } from '@/lib/run-action';
 import { updateCustomMessage } from './action';
 import { editorFormSchema } from './schema';
 
@@ -61,16 +62,11 @@ function EditForm({
   const { isDirty, isSubmitting } = form.formState;
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    // 通信エラーなどの例外もエラーとして扱う
-    const res = await updateCustomMessage
-      .bind(
-        null,
-        guildId,
-      )({ id: message.id, ...values })
-      .catch(() => undefined);
-    if (!res || res.serverError || res.validationErrors) {
-      return toast.error(res?.serverError ?? 'メッセージの更新中に問題が発生しました。');
-    }
+    const res = await runAction(
+      updateCustomMessage.bind(null, guildId)({ id: message.id, ...values }),
+      'メッセージの更新中に問題が発生しました。',
+    );
+    if (!res) return;
     toast.success('メッセージを更新しました。');
     onSaved();
   }

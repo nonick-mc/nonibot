@@ -23,6 +23,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
+import { runAction } from '@/lib/run-action';
 import { editSentMessage } from './action';
 import { editSentFormSchema } from './schema';
 
@@ -57,16 +58,11 @@ function EditSentForm({ id, onDone }: Pick<EditSentDialogProps, 'id'> & { onDone
   const { isSubmitting } = form.formState;
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    // 通信エラーなどの例外もエラーとして扱う
-    const res = await editSentMessage
-      .bind(
-        null,
-        guildId,
-      )({ id, ...values })
-      .catch(() => undefined);
-    if (!res || res.serverError || res.validationErrors) {
-      return toast.error(res?.serverError ?? 'メッセージの編集中に問題が発生しました。');
-    }
+    const res = await runAction(
+      editSentMessage.bind(null, guildId)({ id, ...values }),
+      'メッセージの編集中に問題が発生しました。',
+    );
+    if (!res) return;
     toast.success('メッセージを編集しました。');
     onDone();
   }

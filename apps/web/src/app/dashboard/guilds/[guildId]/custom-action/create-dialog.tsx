@@ -28,6 +28,7 @@ import {
   QuestionnaireTitle,
 } from '@/components/ui/questionnaire';
 import { Spinner } from '@/components/ui/spinner';
+import { runAction } from '@/lib/run-action';
 import { uniqueName } from '@/lib/unique-name';
 import { createCustomAction } from './action';
 import { createFormSchema } from './schema';
@@ -114,10 +115,13 @@ function CreateForm({
     if (!parsed.success) return toast.error(parsed.error.issues[0].message);
 
     setIsSubmitting(true);
-    const res = await createCustomAction.bind(null, guildId)(parsed.data);
-    if (res.serverError || !res.data) {
+    const res = await runAction(
+      createCustomAction.bind(null, guildId)(parsed.data),
+      'アクションの作成中に問題が発生しました。',
+    );
+    if (!res?.data) {
       setIsSubmitting(false);
-      return toast.error(res.serverError ?? 'アクションの作成中に問題が発生しました。');
+      return;
     }
     toast.success('アクションを作成しました。');
 

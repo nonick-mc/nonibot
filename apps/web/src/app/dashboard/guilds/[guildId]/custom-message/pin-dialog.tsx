@@ -28,6 +28,7 @@ import {
 } from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
 import { Spinner } from '@/components/ui/spinner';
+import { runAction } from '@/lib/run-action';
 import { pinSavedMessage, unpinSavedMessage } from './action';
 import { maxPinsPerMessage, pinRequiredPermissions, sendSavedFormSchema } from './schema';
 
@@ -90,17 +91,12 @@ function PinnedChannel({ id, channelId, channelName = '不明なチャンネル'
 
   async function onUnpin() {
     setIsLoading(true);
-    // 通信エラーなどの例外もエラーとして扱う
-    const res = await unpinSavedMessage
-      .bind(
-        null,
-        guildId,
-      )({ id, channelId })
-      .catch(() => undefined);
+    const res = await runAction(
+      unpinSavedMessage.bind(null, guildId)({ id, channelId }),
+      '固定の解除中に問題が発生しました。',
+    );
     setIsLoading(false);
-    if (!res || res.serverError || res.validationErrors) {
-      return toast.error(res?.serverError ?? '固定の解除中に問題が発生しました。');
-    }
+    if (!res) return;
     toast.success('メッセージの固定を解除しました。');
   }
 
@@ -137,16 +133,11 @@ function PinForm({
   const { isSubmitting } = form.formState;
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    // 通信エラーなどの例外もエラーとして扱う
-    const res = await pinSavedMessage
-      .bind(
-        null,
-        guildId,
-      )({ id, ...values })
-      .catch(() => undefined);
-    if (!res || res.serverError || res.validationErrors) {
-      return toast.error(res?.serverError ?? 'メッセージの固定中に問題が発生しました。');
-    }
+    const res = await runAction(
+      pinSavedMessage.bind(null, guildId)({ id, ...values }),
+      'メッセージの固定中に問題が発生しました。',
+    );
+    if (!res) return;
     toast.success('メッセージを固定しました。');
     form.reset();
   }

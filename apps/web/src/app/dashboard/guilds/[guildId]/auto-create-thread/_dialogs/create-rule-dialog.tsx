@@ -9,7 +9,6 @@ import { ArrowRightIcon, PlusIcon } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { FormProvider, useForm, Watch } from 'react-hook-form';
-import { toast } from 'sonner';
 import type { z } from 'zod';
 import { FormDevTool } from '@/components/form';
 import { ControlledChannelSelect } from '@/components/rhf/channel-select';
@@ -29,6 +28,7 @@ import {
 } from '@/components/ui/dialog';
 import { FieldContent, FieldDescription, FieldGroup } from '@/components/ui/field';
 import { Spinner } from '@/components/ui/spinner';
+import { runAction } from '@/lib/run-action';
 import { createRuleAction } from '../action';
 import { RulesMaxSize } from '../constants';
 import { createRuleFormSchema } from '../schema';
@@ -52,12 +52,11 @@ export function CreateRuleDialog({ channels, rules }: CreateRuleDialogProps) {
   });
 
   async function onSubmit(values: z.infer<typeof createRuleFormSchema>) {
-    const res = await bindCreateRuleAction(values);
-    if (res.serverError || res.validationErrors) {
-      return toast.error(
-        'チャンネルの追加中に問題が発生しました。時間をおいて再度お試しください。',
-      );
-    }
+    const res = await runAction(
+      bindCreateRuleAction(values),
+      'チャンネルの追加中に問題が発生しました。時間をおいて再度お試しください。',
+    );
+    if (!res) return;
     router.push(`/dashboard/guilds/${guildId}/auto-create-thread/${values.channelId}`);
   }
 

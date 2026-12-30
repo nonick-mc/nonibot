@@ -12,12 +12,12 @@ const limiter = rateLimit({
 
 export const authMiddleware = createMiddleware().define(async ({ next }) => {
   const session = await getCachedSession();
-  if (!session) throw new ActionClientError('Unauthorized');
+  if (!session) throw new ActionClientError('ログインしていません。再度ログインしてください。');
 
   try {
     await limiter.check(5, session.user.id);
   } catch {
-    throw new ActionClientError('Too Many Requests');
+    throw new ActionClientError('操作の回数が多すぎます。時間をおいて再度お試しください。');
   }
 
   return next({ ctx: { session } });
@@ -28,11 +28,11 @@ export const guildPermissionMiddleware = createMiddleware().define(
     const [guildId] = bindArgsClientInputs as [string];
 
     if (typeof guildId !== 'string' || !SnowflakeRegex.test(guildId)) {
-      throw new ActionClientError('Missing Permission');
+      throw new ActionClientError('この操作を行う権限がありません。');
     }
 
     const hasPermission = await canAccessDashboard(guildId);
-    if (!hasPermission) throw new ActionClientError('Missing Permission');
+    if (!hasPermission) throw new ActionClientError('この操作を行う権限がありません。');
 
     return next({ ctx });
   },

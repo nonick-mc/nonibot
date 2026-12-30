@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import { runAction } from '@/lib/run-action';
 import { deleteRuleAction } from '../action';
 
 type DeleteRuleDialogProps = {
@@ -34,12 +35,9 @@ export function DeleteRuleDialog({ targetChannelName, rule }: DeleteRuleDialogPr
 
   async function handleAction() {
     setIsLoading(true);
-    // 通信エラーなどの例外もエラーとして扱う
-    const res = await bindDeleteRuleAction().catch(() => undefined);
+    const res = await runAction(bindDeleteRuleAction(), 'チャンネルの削除に失敗しました。');
     setIsLoading(false);
-    if (!res || res.serverError || res.validationErrors) {
-      return toast.error('チャンネルの削除に失敗しました。');
-    }
+    if (!res) return;
     router.push(`/dashboard/guilds/${rule.guildId}/auto-create-thread`);
     toast.success('チャンネルを削除しました。');
   }

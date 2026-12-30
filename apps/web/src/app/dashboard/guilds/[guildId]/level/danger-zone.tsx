@@ -54,6 +54,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { useDialogState } from '@/hooks/use-dialog-state';
+import { runAction } from '@/lib/run-action';
 import {
   exportMemberLevelsAction,
   importMemberLevelsAction,
@@ -136,11 +137,12 @@ function ExportButton({ disabled }: { disabled: boolean }) {
   async function onExport() {
     const bindExportMemberLevelsAction = exportMemberLevelsAction.bind(null, guildId);
     setIsLoading(true);
-    const res = await bindExportMemberLevelsAction().catch(() => undefined);
+    const res = await runAction(
+      bindExportMemberLevelsAction(),
+      'エクスポート中に問題が発生しました。',
+    );
     setIsLoading(false);
-    if (!res?.data) {
-      return toast.error(res?.serverError ?? 'エクスポート中に問題が発生しました。');
-    }
+    if (!res?.data) return;
 
     const url = URL.createObjectURL(
       new Blob([JSON.stringify(res.data, null, 2)], { type: 'application/json' }),
@@ -203,11 +205,12 @@ function ImportDialog() {
     if (!file) return;
     const bindImportMemberLevelsAction = importMemberLevelsAction.bind(null, guildId);
     setIsLoading(true);
-    const res = await bindImportMemberLevelsAction(file).catch(() => undefined);
+    const res = await runAction(
+      bindImportMemberLevelsAction(file),
+      'インポート中に問題が発生しました。',
+    );
     setIsLoading(false);
-    if (!res?.data) {
-      return toast.error(res?.serverError ?? 'インポート中に問題が発生しました。');
-    }
+    if (!res?.data) return;
     toast.success(
       `${res.data.changed}人のレベルを変更しました。` +
         (res.data.excluded ? `（サーバーにいない${res.data.excluded}人をインポートから除外）` : ''),
@@ -294,11 +297,9 @@ function ResetDialog() {
   async function onReset() {
     const bindResetMemberLevelsAction = resetMemberLevelsAction.bind(null, guildId);
     setIsLoading(true);
-    const res = await bindResetMemberLevelsAction().catch(() => undefined);
+    const res = await runAction(bindResetMemberLevelsAction(), 'リセット中に問題が発生しました。');
     setIsLoading(false);
-    if (!res?.data) {
-      return toast.error(res?.serverError ?? 'リセット中に問題が発生しました。');
-    }
+    if (!res?.data) return;
     toast.success('レベルデータをリセットしました。');
     onOpenChange(false);
   }

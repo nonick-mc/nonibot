@@ -22,6 +22,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
+import { runAction } from '@/lib/run-action';
 import { updateCustomMessage } from './action';
 import { editorFormSchema } from './schema';
 
@@ -57,15 +58,11 @@ function RenameForm({
   const { isSubmitting } = form.formState;
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    const res = await updateCustomMessage
-      .bind(
-        null,
-        guildId,
-      )({ id, ...values })
-      .catch(() => undefined);
-    if (!res || res.serverError || res.validationErrors) {
-      return toast.error(res?.serverError ?? '名前の変更中に問題が発生しました。');
-    }
+    const res = await runAction(
+      updateCustomMessage.bind(null, guildId)({ id, ...values }),
+      '名前の変更中に問題が発生しました。',
+    );
+    if (!res) return;
     toast.success('名前を変更しました。');
     onSaved();
   }

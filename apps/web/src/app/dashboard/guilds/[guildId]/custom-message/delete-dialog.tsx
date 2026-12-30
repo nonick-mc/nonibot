@@ -16,6 +16,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Spinner } from '@/components/ui/spinner';
+import { runAction } from '@/lib/run-action';
 import { deleteSavedMessageAction } from './action';
 
 type DeleteDialogProps = {
@@ -33,11 +34,13 @@ export function DeleteDialog({ id, name, pinned, open, onOpenChange }: DeleteDia
   async function onDelete() {
     const bindDeleteSavedMessageAction = deleteSavedMessageAction.bind(null, guildId);
     setIsLoading(true);
-    // 通信エラーなどの例外もエラーとして扱う
-    const res = await bindDeleteSavedMessageAction({ id }).catch(() => undefined);
-    if (!res || res.serverError || res.validationErrors) {
+    const res = await runAction(
+      bindDeleteSavedMessageAction({ id }),
+      'メッセージの削除中に問題が発生しました。',
+    );
+    if (!res) {
       setIsLoading(false);
-      return toast.error(res?.serverError ?? 'メッセージの削除中に問題が発生しました。');
+      return;
     }
     toast.success('保存したメッセージを削除しました。');
     onOpenChange(false);
