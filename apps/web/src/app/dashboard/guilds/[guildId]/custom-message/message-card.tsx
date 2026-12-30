@@ -15,14 +15,16 @@ import {
 } from '@/components/ui/card';
 import { type EditableMessage, EditDialog } from './edit-dialog';
 import { MessageMenu } from './message-menu';
+import type { MessagePin } from './pin-dialog';
 import { SendButtonGroup } from './send-button-group';
 
 type MessageCardProps = {
   message: EditableMessage;
+  pins: MessagePin[];
   resources: MessageResources;
 };
 
-export function MessageCard({ message, resources }: MessageCardProps) {
+export function MessageCard({ message, pins, resources }: MessageCardProps) {
   const [editOpen, setEditOpen] = useState(false);
 
   return (
@@ -30,7 +32,11 @@ export function MessageCard({ message, resources }: MessageCardProps) {
       <CardHeader className='items-center gap-y-0'>
         <CardTitle className='truncate'>{message.name}</CardTitle>
         <CardAction className='row-span-1 self-center'>
-          <MessageMenu id={message.id} name={message.name} />
+          <MessageMenu
+            id={message.id}
+            name={message.name}
+            pinned={pins.some((pin) => pin.customMessageId === message.id)}
+          />
         </CardAction>
       </CardHeader>
       <CardContent>
@@ -49,7 +55,7 @@ export function MessageCard({ message, resources }: MessageCardProps) {
           <PencilIcon className='mt-0.5' />
           編集
         </Button>
-        <SendButtonGroup message={message} channels={resources.channels ?? []} />
+        <SendButtonGroup message={message} pins={pins} channels={resources.channels ?? []} />
       </CardFooter>
       <EditDialog
         message={message}

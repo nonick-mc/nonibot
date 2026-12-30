@@ -16,7 +16,7 @@ import {
   unorderedList,
 } from 'discord.js';
 import { execute, Signal } from 'sunar';
-import { markAutoModDeleted, unmarkAutoModDeleted } from '@/src/app/shared/automod-deleted';
+import { ignoreDeleteLog, unignoreDeleteLog } from '@/src/app/shared/delete-log-ignore';
 import { addMessageContent } from '@/src/app/shared/message-content';
 import { Default, Destructive, getAppEmoji } from '@/src/constants/emoji';
 import { db } from '@/src/lib/db';
@@ -95,12 +95,12 @@ execute(signal, async (message) => {
   const rule = await detectRule(message, setting);
   if (!rule || !message.deletable) return;
 
-  markAutoModDeleted(message.id);
+  ignoreDeleteLog(message.id);
   const deleted = await message.delete().then(
     () => true,
     () => false,
   );
-  if (!deleted) unmarkAutoModDeleted(message.id);
+  if (!deleted) unignoreDeleteLog(message.id);
   if (!deleted || !setting.enableLog || !setting.logChannel) return;
 
   const container = new ContainerBuilder()

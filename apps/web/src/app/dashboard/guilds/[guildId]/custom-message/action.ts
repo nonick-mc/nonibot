@@ -1,12 +1,13 @@
 'use server';
 
-import { auditLog, customAction, customMessage } from '@repo/database';
+import { auditLog, customAction, customMessage, customMessagePin } from '@repo/database';
 import { collectInteractiveComponents, parseCustomActionCustomId } from '@repo/shared';
 import {
   type APIMessageTopLevelComponent,
   ChannelType,
   MessageFlags,
   PermissionFlagsBits,
+  type RESTPostAPIChannelMessageJSONBody,
 } from 'discord-api-types/v10';
 import { and, count, eq, inArray, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
@@ -20,9 +21,12 @@ import {
   defaultComponents,
   deleteFormSchema,
   editSentFormSchema,
+  maxPinsPerMessage,
   maxSavedMessages,
   parseMessageUrl,
+  pinRequiredPermissions,
   sendSavedFormSchema,
+  unpinFormSchema,
   updateFormSchema,
 } from './schema';
 
@@ -50,24 +54,35 @@ const findSavedMessage = async (guildId: string, id: string) => {
   return saved;
 };
 
-/** チャンネルを検証してから、メッセージを送信する */
+type SendOptions = {
+  channelTypes?: ChannelType[];
+  permissions?: bigint[];
+  body?: RESTPostAPIChannelMessageJSONBody;
+};
+
 async function sendToChannel(
   guildId: string,
   channelId: string,
   components: APIMessageTopLevelComponent[],
+  {
+    channelTypes = [ChannelType.GuildText, ChannelType.GuildAnnouncement],
+    permissions = [PermissionFlagsBits.SendMessages],
+    body,
+  }: SendOptions = {},
 ) {
   const channels = await getChannels(guildId);
   const channel = channels.find((ch) => ch.id === channelId);
-  if (channel?.type !== ChannelType.GuildText && channel?.type !== ChannelType.GuildAnnouncement) {
+  if (!channel || !channelTypes.includes(channel.type)) {
     throw new ActionClientError('送信先のチャンネルが無効です。');
   }
-  if (!hasPermission(channel.bot_permissions, PermissionFlagsBits.SendMessages)) {
-    throw new ActionClientError('nonibotにこのチャンネルへの送信権限がありません。');
+  if (!permissions.every((permission) => hasPermission(channel.bot_permissions, permission))) {
+    throw new ActionClientError('このチャンネルでのnonibotの権限が不足しています。');
   }
 
   return createChannelMessage(guildId, channelId, {
     components,
     flags: MessageFlags.IsComponentsV2,
+    ...body,
   }).catch(() => {
     throw new ActionClientError(
       'メッセージを送信できませんでした。nonibotの権限を確認してください。',
@@ -75,7 +90,27 @@ async function sendToChannel(
   });
 }
 
-/** 初期値の内容で、カスタムメッセージを作成する */
+async function updatePinnedMessages(
+  guildId: string,
+  id: string,
+  components: APIMessageTopLevelComponent[],
+) {
+  const pins = await db.query.customMessagePin.findMany({
+    where: and(eq(customMessagePin.guildId, guildId), eq(customMessagePin.customMessageId, id)),
+  });
+  const results = await Promise.allSettled(
+    pins.map((pin) =>
+      editChannelMessage(guildId, pin.channelId, pin.messageId, {
+        components,
+        flags: MessageFlags.IsComponentsV2,
+      }),
+    ),
+  );
+  for (const result of results) {
+    if (result.status === 'rejected') console.error('[custom-message-pin]', result.reason);
+  }
+}
+
 export const createCustomMessage = guildActionClient
   .inputSchema(createFormSchema)
   .action(async ({ parsedInput: { name }, bindArgsParsedInputs: [guildId], ctx: { session } }) => {
@@ -111,7 +146,6 @@ export const createCustomMessage = guildActionClient
     return { id, name, components };
   });
 
-/** 保存した内容を、指定したチャンネルに送信する */
 export const sendSavedMessage = guildActionClient
   .inputSchema(sendSavedFormSchema)
   .action(
@@ -135,7 +169,107 @@ export const sendSavedMessage = guildActionClient
     },
   );
 
-/** 送信済みのメッセージを、保存した内容で書き換える */
+export const pinSavedMessage = guildActionClient
+  .inputSchema(sendSavedFormSchema)
+  .action(
+    async ({
+      parsedInput: { id, channelId },
+      bindArgsParsedInputs: [guildId],
+      ctx: { session },
+    }) => {
+      const { name, components } = await findSavedMessage(guildId, id);
+      await assertCustomActionsExist(guildId, components);
+
+      const messageId = await db.transaction(async (tx) => {
+        await tx
+          .select({ id: customMessage.id })
+          .from(customMessage)
+          .where(eq(customMessage.id, id))
+          .for('update');
+        const [{ total }] = await tx
+          .select({ total: count() })
+          .from(customMessagePin)
+          .where(eq(customMessagePin.customMessageId, id));
+        if (total >= maxPinsPerMessage) {
+          throw new ActionClientError(
+            `1つのメッセージを固定できるチャンネルは${maxPinsPerMessage}件までです。`,
+          );
+        }
+
+        const reserved = await tx
+          .insert(customMessagePin)
+          .values({ channelId, guildId, customMessageId: id, messageId: '' })
+          .onConflictDoNothing()
+          .returning({ channelId: customMessagePin.channelId });
+
+        if (!reserved.length) {
+          throw new ActionClientError(
+            'このチャンネルには既にメッセージが固定されています。先に固定を解除してください。',
+          );
+        }
+
+        const message = await sendToChannel(guildId, channelId, components, {
+          channelTypes: [ChannelType.GuildText],
+          permissions: pinRequiredPermissions,
+          body: {
+            flags: MessageFlags.IsComponentsV2 | MessageFlags.SuppressNotifications,
+            allowed_mentions: { parse: [] },
+          },
+        });
+        await tx
+          .update(customMessagePin)
+          .set({ messageId: message.id })
+          .where(eq(customMessagePin.channelId, channelId));
+        return message.id;
+      });
+
+      await db.insert(auditLog).values({
+        guildId,
+        authorId: session.user.id,
+        targetName: 'custom_message',
+        actionType: 'pin_custom_message',
+        after: { channelId, messageId, name, components },
+      });
+
+      revalidatePath('/');
+    },
+  );
+
+export const unpinSavedMessage = guildActionClient
+  .inputSchema(unpinFormSchema)
+  .action(
+    async ({
+      parsedInput: { id, channelId },
+      bindArgsParsedInputs: [guildId],
+      ctx: { session },
+    }) => {
+      const { name } = await findSavedMessage(guildId, id);
+
+      const [pin] = await db
+        .delete(customMessagePin)
+        .where(
+          and(
+            eq(customMessagePin.channelId, channelId),
+            eq(customMessagePin.guildId, guildId),
+            eq(customMessagePin.customMessageId, id),
+          ),
+        )
+        .returning({ messageId: customMessagePin.messageId });
+
+      if (pin) {
+        await db.insert(auditLog).values({
+          guildId,
+          authorId: session.user.id,
+          targetName: 'custom_message',
+          actionType: 'unpin_custom_message',
+          before: { channelId, messageId: pin.messageId, name },
+        });
+      }
+
+      revalidatePath('/');
+    },
+  );
+
 export const editSentMessage = guildActionClient
   .inputSchema(editSentFormSchema)
   .action(
@@ -146,10 +280,22 @@ export const editSentMessage = guildActionClient
       }
       const { channelId, messageId } = target;
 
+      const pin = await db.query.customMessagePin.findFirst({
+        where: and(
+          eq(customMessagePin.channelId, channelId),
+          eq(customMessagePin.messageId, messageId),
+        ),
+        columns: { channelId: true },
+      });
+      if (pin) {
+        throw new ActionClientError(
+          '固定中のメッセージは置き換えることができません。固定を解除してから編集してください。',
+        );
+      }
+
       const { name, components } = await findSavedMessage(guildId, id);
       await assertCustomActionsExist(guildId, components);
 
-      // 他のユーザーが送信したメッセージは、Discordが403を返す
       await editChannelMessage(guildId, channelId, messageId, {
         components,
         flags: MessageFlags.IsComponentsV2,
@@ -173,7 +319,6 @@ export const editSentMessage = guildActionClient
     },
   );
 
-/** 保存した内容を更新する。送信済みのメッセージには反映しない */
 export const updateCustomMessage = guildActionClient
   .inputSchema(updateFormSchema)
   .action(
@@ -199,6 +344,8 @@ export const updateCustomMessage = guildActionClient
         before: { name: saved.name, components: saved.components },
         after: { name, components },
       });
+
+      if (input.components) await updatePinnedMessages(guildId, id, components);
 
       revalidatePath('/');
     },

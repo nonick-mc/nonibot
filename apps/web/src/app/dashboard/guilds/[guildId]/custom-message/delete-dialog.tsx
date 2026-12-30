@@ -1,9 +1,10 @@
 'use client';
 
-import { Trash2Icon } from 'lucide-react';
+import { Trash2Icon, TriangleAlertIcon } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { Alert, AlertDescription, AlertTitle } from '@/components/reui/alert';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,11 +21,12 @@ import { deleteSavedMessageAction } from './action';
 type DeleteDialogProps = {
   id: string;
   name: string;
+  pinned: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 };
 
-export function DeleteDialog({ id, name, open, onOpenChange }: DeleteDialogProps) {
+export function DeleteDialog({ id, name, pinned, open, onOpenChange }: DeleteDialogProps) {
   const { guildId } = useParams<{ guildId: string }>();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -51,6 +53,15 @@ export function DeleteDialog({ id, name, open, onOpenChange }: DeleteDialogProps
             を削除しますか？この操作は元に戻せません。（送信済みのメッセージは削除されません）
           </AlertDialogDescription>
         </AlertDialogHeader>
+        {pinned && (
+          <Alert variant='warning'>
+            <TriangleAlertIcon />
+            <AlertTitle>このメッセージは固定中です</AlertTitle>
+            <AlertDescription>
+              削除すると、このメッセージに設定していたメッセージの固定は全て解除されます。
+            </AlertDescription>
+          </Alert>
+        )}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isLoading}>キャンセル</AlertDialogCancel>
           <AlertDialogAction onClick={onDelete} variant='destructive' disabled={isLoading}>

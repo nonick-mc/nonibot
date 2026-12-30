@@ -15,6 +15,8 @@ const actionType = [
   'edit_sent_custom_message',
   'update_custom_message',
   'delete_custom_message',
+  'pin_custom_message',
+  'unpin_custom_message',
   'create_custom_action',
   'update_custom_action',
   'delete_custom_action',

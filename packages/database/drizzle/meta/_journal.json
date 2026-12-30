@@ -351,6 +351,13 @@
       "when": 1798471529178,
       "tag": "0049_legal_victor_mancha",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1798625771487,
+      "tag": "0050_special_skullbuster",
+      "breakpoints": true
     }
   ]
 }
