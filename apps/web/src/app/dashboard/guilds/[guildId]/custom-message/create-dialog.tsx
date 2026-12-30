@@ -24,6 +24,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
+import { runAction } from '@/lib/run-action';
 import { createCustomMessage } from './action';
 import { type EditableMessage, EditDialog } from './edit-dialog';
 import { createFormSchema } from './schema';
@@ -76,16 +77,11 @@ function CreateForm({ onCreated }: { onCreated: (message: EditableMessage) => vo
   const { isSubmitting } = form.formState;
 
   async function onSubmit(values: z.infer<typeof createFormSchema>) {
-    // 通信エラーなどの例外もエラーとして扱う
-    const res = await createCustomMessage
-      .bind(
-        null,
-        guildId,
-      )(values)
-      .catch(() => undefined);
-    if (!res?.data) {
-      return toast.error(res?.serverError ?? 'メッセージの作成中に問題が発生しました。');
-    }
+    const res = await runAction(
+      createCustomMessage.bind(null, guildId)(values),
+      'メッセージの作成中に問題が発生しました。',
+    );
+    if (!res?.data) return;
     toast.success('メッセージを作成しました。');
     onCreated(res.data as EditableMessage);
   }

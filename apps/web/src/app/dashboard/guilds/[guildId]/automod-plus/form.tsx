@@ -6,7 +6,6 @@ import { ChannelType, PermissionFlagsBits } from 'discord-api-types/v10';
 import { CircleAlertIcon } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { FormProvider, useForm, Watch } from 'react-hook-form';
-import { toast } from 'sonner';
 import type z from 'zod';
 import { FormChangePublisher, FormDevTool } from '@/components/form';
 import { Alert, AlertDescription } from '@/components/reui/alert';
@@ -21,6 +20,7 @@ import { ControlledSwitch } from '@/components/rhf/switch';
 import { ControlledTextarea } from '@/components/rhf/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FieldContent, FieldDescription, FieldGroup, FieldSeparator } from '@/components/ui/field';
+import { submitSetting } from '@/lib/run-action';
 import { updateSettingAction } from './action';
 import { formSchema, MaxDomains, parseDomainList } from './schema';
 
@@ -39,17 +39,12 @@ export function SettingForm({ channels, roles, defaultValues }: FormProps) {
     defaultValues,
   });
 
-  async function onSubmit(values: z.output<typeof formSchema>) {
-    const res = await bindUpdateSettingAction(values);
-    if (res.serverError || res.validationErrors) {
-      return toast.error('設定の更新中に問題が発生しました。時間をおいて再度お試しください。');
-    }
-    form.reset(values);
-  }
-
   return (
     <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className='flex flex-col gap-6 pb-24'>
+      <form
+        onSubmit={submitSetting(form, bindUpdateSettingAction)}
+        className='flex flex-col gap-6 pb-24'
+      >
         <Card className='bg-card/50'>
           <CardContent>
             <FieldGroup>

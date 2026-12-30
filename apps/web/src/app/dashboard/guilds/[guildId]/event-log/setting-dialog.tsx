@@ -6,7 +6,6 @@ import { ChannelType } from 'discord-api-types/v10';
 import { SaveIcon } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { FormProvider, useForm, useFormState, Watch } from 'react-hook-form';
-import { toast } from 'sonner';
 import type { z } from 'zod';
 import { FormDevTool } from '@/components/form';
 import { ControlledChannelSelect } from '@/components/rhf/channel-select';
@@ -29,6 +28,7 @@ import {
 } from '@/components/ui/dialog';
 import { FieldContent, FieldDescription, FieldGroup, FieldSeparator } from '@/components/ui/field';
 import { Spinner } from '@/components/ui/spinner';
+import { runAction } from '@/lib/run-action';
 import type { updateSettingAction } from './ban/action';
 import type { formSchema } from './ban/schema';
 
@@ -72,10 +72,11 @@ export function SettingDialog({
   const { isDirty, isSubmitting } = useFormState({ control: form.control });
 
   async function onSubmit(values: LogFormValues) {
-    const res = await item.action(guildId, values);
-    if (res.serverError || res.validationErrors) {
-      return toast.error('設定の更新中に問題が発生しました。時間をおいて再度お試しください。');
-    }
+    const res = await runAction(
+      item.action(guildId, values),
+      '設定の更新中に問題が発生しました。時間をおいて再度お試しください。',
+    );
+    if (!res) return;
     onClose();
   }
 

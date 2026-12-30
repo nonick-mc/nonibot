@@ -27,6 +27,7 @@ import {
 import { FieldContent, FieldDescription, FieldGroup } from '@/components/ui/field';
 import { Spinner } from '@/components/ui/spinner';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { runAction } from '@/lib/run-action';
 import { sendPanelAction } from './action';
 import { sendPanelFormSchema } from './schema';
 
@@ -48,10 +49,11 @@ export function SendPanelDialog({ channels }: SendPanelDialogProps) {
   });
 
   async function onSubmit(values: z.infer<typeof sendPanelFormSchema>) {
-    const res = await bindSendPanelAction(values);
-    if (res.serverError || res.validationErrors) {
-      return toast.error(res.serverError ?? 'メッセージの送信中に問題が発生しました。');
-    }
+    const res = await runAction(
+      bindSendPanelAction(values),
+      'メッセージの送信中に問題が発生しました。',
+    );
+    if (!res) return;
     toast.success('認証メッセージを送信しました。');
     setOpen(false);
     form.reset();

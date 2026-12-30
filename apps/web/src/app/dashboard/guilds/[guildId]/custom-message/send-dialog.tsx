@@ -25,6 +25,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
+import { runAction } from '@/lib/run-action';
 import { sendSavedMessage } from './action';
 import { sendSavedFormSchema } from './schema';
 
@@ -62,16 +63,11 @@ function SendForm({
   const { isSubmitting } = form.formState;
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    // 通信エラーなどの例外もエラーとして扱う
-    const res = await sendSavedMessage
-      .bind(
-        null,
-        guildId,
-      )({ id, ...values })
-      .catch(() => undefined);
-    if (!res || res.serverError || res.validationErrors) {
-      return toast.error(res?.serverError ?? 'メッセージの送信中に問題が発生しました。');
-    }
+    const res = await runAction(
+      sendSavedMessage.bind(null, guildId)({ id, ...values }),
+      'メッセージの送信中に問題が発生しました。',
+    );
+    if (!res) return;
     toast.success('メッセージを送信しました。');
     onDone();
   }

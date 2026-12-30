@@ -17,6 +17,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Spinner } from '@/components/ui/spinner';
+import { runAction } from '@/lib/run-action';
 import { deleteCustomAction } from './action';
 
 type DeleteDialogProps = {
@@ -44,11 +45,13 @@ export function DeleteDialog({
   async function onDelete() {
     const bindDeleteCustomAction = deleteCustomAction.bind(null, guildId);
     setIsLoading(true);
-    // 通信エラーなどの例外もエラーとして扱う
-    const res = await bindDeleteCustomAction({ id }).catch(() => undefined);
-    if (!res || res.serverError || res.validationErrors) {
+    const res = await runAction(
+      bindDeleteCustomAction({ id }),
+      'アクションの削除中に問題が発生しました。',
+    );
+    if (!res) {
       setIsLoading(false);
-      return toast.error(res?.serverError ?? 'アクションの削除中に問題が発生しました。');
+      return;
     }
     toast.success('アクションを削除しました。');
     router.push(`/dashboard/guilds/${guildId}/custom-action`);

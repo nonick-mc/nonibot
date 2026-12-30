@@ -20,6 +20,7 @@ import { ControlledInput } from '@/components/rhf/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FieldContent, FieldGroup } from '@/components/ui/field';
+import { runAction } from '@/lib/run-action';
 import { updateCustomAction } from '../action';
 import { DeleteDialog } from '../delete-dialog';
 import { updateFormSchema } from '../schema';
@@ -59,10 +60,11 @@ export function SettingForm({
   }, [template, action.steps.length, form]);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    const res = await updateCustomAction.bind(null, guildId)({ id: action.id, ...values });
-    if (res.serverError || res.validationErrors) {
-      return toast.error(res.serverError ?? 'アクションの更新中に問題が発生しました。');
-    }
+    const res = await runAction(
+      updateCustomAction.bind(null, guildId)({ id: action.id, ...values }),
+      'アクションの更新中に問題が発生しました。',
+    );
+    if (!res) return;
     toast.success('アクションを更新しました。');
     form.reset(values);
   }
