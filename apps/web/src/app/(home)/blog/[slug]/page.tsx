@@ -1,12 +1,15 @@
 import dayjs from 'dayjs';
 import defaultMdxComponents from 'fumadocs-ui/mdx';
 import { ArrowLeftIcon } from 'lucide-react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/json-ld';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { blog } from '@/lib/source';
+
+export const dynamicParams = false;
 
 export default async function Page(props: { params: Promise<{ slug: string }> }) {
   const params = await props.params;
@@ -50,7 +53,7 @@ export default async function Page(props: { params: Promise<{ slug: string }> })
           </Avatar>
           <p>{page.data.author}</p>
           <span>·</span>
-          <time dateTime={page.data.date.toString()}>
+          <time dateTime={new Date(page.data.date).toISOString().slice(0, 10)}>
             {dayjs(page.data.date).format('YYYY/MM/DD')}
           </time>
         </div>
@@ -68,7 +71,9 @@ export function generateStaticParams(): { slug: string }[] {
   }));
 }
 
-export async function generateMetadata(props: { params: Promise<{ slug: string }> }) {
+export async function generateMetadata(props: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
   const params = await props.params;
   const page = blog.getPage([params.slug]);
 
@@ -77,5 +82,13 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   return {
     title: page.data.title,
     description: page.data.description,
+    alternates: { canonical: page.url },
+    openGraph: {
+      type: 'article',
+      url: page.url,
+      publishedTime: new Date(page.data.date).toISOString().slice(0, 10),
+      authors: [page.data.author],
+      images: [{ url: `/og${page.url}`, width: 1200, height: 630, alt: page.data.title }],
+    },
   };
 }

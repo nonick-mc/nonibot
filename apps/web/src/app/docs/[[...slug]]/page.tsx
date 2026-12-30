@@ -6,6 +6,8 @@ import { JsonLd } from '@/components/json-ld';
 import { getMDXComponents } from '@/components/mdx';
 import { source } from '@/lib/source';
 
+export const dynamicParams = false;
+
 export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
   const params = await props.params;
   const page = source.getPage(params.slug);
@@ -57,5 +59,10 @@ export async function generateMetadata(props: PageProps<'/docs/[[...slug]]'>): P
   return {
     title: page.data.title,
     description: page.data.description,
+    alternates: { canonical: page.url },
+    openGraph: {
+      url: page.url,
+      images: [{ url: `/og${page.url}`, width: 1200, height: 630, alt: page.data.title }],
+    },
   };
 }
