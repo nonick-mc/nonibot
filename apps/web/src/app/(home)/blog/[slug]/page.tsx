@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 import defaultMdxComponents from 'fumadocs-ui/mdx';
 import { ArrowLeftIcon } from 'lucide-react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/json-ld';
@@ -70,7 +71,9 @@ export function generateStaticParams(): { slug: string }[] {
   }));
 }
 
-export async function generateMetadata(props: { params: Promise<{ slug: string }> }) {
+export async function generateMetadata(props: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
   const params = await props.params;
   const page = blog.getPage([params.slug]);
 
@@ -81,7 +84,10 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
     description: page.data.description,
     alternates: { canonical: page.url },
     openGraph: {
+      type: 'article',
       url: page.url,
+      publishedTime: new Date(page.data.date).toISOString().slice(0, 10),
+      authors: [page.data.author],
       images: [{ url: `/og${page.url}`, width: 1200, height: 630, alt: page.data.title }],
     },
   };
