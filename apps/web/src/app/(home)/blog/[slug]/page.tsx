@@ -53,7 +53,7 @@ export default async function Page(props: { params: Promise<{ slug: string }> })
           </Avatar>
           <p>{page.data.author}</p>
           <span>·</span>
-          <time dateTime={page.data.date.toString()}>
+          <time dateTime={new Date(page.data.date).toISOString().slice(0, 10)}>
             {dayjs(page.data.date).format('YYYY/MM/DD')}
           </time>
         </div>

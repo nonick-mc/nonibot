@@ -22,7 +22,10 @@ export default function Home() {
                 <p className='mb-4'>{post.data.description}</p>
               </CardHeader>
               <CardFooter className='mt-auto flex items-center justify-between'>
-                <time className='text-fd-muted-foreground' dateTime={post.data.date.toString()}>
+                <time
+                  className='text-fd-muted-foreground'
+                  dateTime={new Date(post.data.date).toISOString().slice(0, 10)}
+                >
                   {dayjs(post.data.date).format('YYYY年MM月DD日')}
                 </time>
                 <Avatar className='ml-auto'>
