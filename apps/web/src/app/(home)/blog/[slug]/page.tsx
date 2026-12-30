@@ -8,6 +8,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { blog } from '@/lib/source';
 
+export const dynamicParams = false;
+
 export default async function Page(props: { params: Promise<{ slug: string }> }) {
   const params = await props.params;
   const page = blog.getPage([params.slug]);
@@ -77,5 +79,8 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   return {
     title: page.data.title,
     description: page.data.description,
+    openGraph: {
+      images: [{ url: `/og${page.url}`, width: 1200, height: 630, alt: page.data.title }],
+    },
   };
 }
