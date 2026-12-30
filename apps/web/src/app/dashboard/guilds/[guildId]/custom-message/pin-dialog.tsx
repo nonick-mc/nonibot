@@ -29,7 +29,7 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { Spinner } from '@/components/ui/spinner';
 import { pinSavedMessage, unpinSavedMessage } from './action';
-import { pinRequiredPermissions, sendSavedFormSchema } from './schema';
+import { maxPinsPerMessage, pinRequiredPermissions, sendSavedFormSchema } from './schema';
 
 const formSchema = sendSavedFormSchema.omit({ id: true });
 
@@ -46,6 +46,7 @@ type PinDialogProps = {
 
 export function PinDialog({ id, name, pins, channels, open, onOpenChange }: PinDialogProps) {
   const ownPins = pins.filter((pin) => pin.customMessageId === id);
+  const remaining = Math.max(maxPinsPerMessage - ownPins.length, 0);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -60,7 +61,7 @@ export function PinDialog({ id, name, pins, channels, open, onOpenChange }: PinD
         {ownPins.length > 0 && (
           <>
             <div className='flex flex-col gap-2'>
-              <p className='text-sm font-medium'>固定中のチャンネル</p>
+              <p className='text-sm font-medium'>固定中のチャンネル（残り{remaining}件）</p>
               <ul className='flex max-h-48 flex-col gap-2 overflow-y-auto no-scrollbar scroll-fade-y p-0.5'>
                 {ownPins.map(({ channelId }) => (
                   <PinnedChannel
@@ -75,7 +76,7 @@ export function PinDialog({ id, name, pins, channels, open, onOpenChange }: PinD
             <Separator />
           </>
         )}
-        <PinForm id={id} pins={pins} channels={channels} />
+        <PinForm id={id} pins={pins} channels={channels} disabled={remaining === 0} />
       </DialogContent>
     </Dialog>
   );
@@ -125,7 +126,12 @@ function PinnedChannel({ id, channelId, channelName = '不明なチャンネル'
   );
 }
 
-function PinForm({ id, pins, channels }: Pick<PinDialogProps, 'id' | 'pins' | 'channels'>) {
+function PinForm({
+  id,
+  pins,
+  channels,
+  disabled,
+}: Pick<PinDialogProps, 'id' | 'pins' | 'channels'> & { disabled: boolean }) {
   const { guildId } = useParams<{ guildId: string }>();
   const form = useForm({ resolver: zodResolver(formSchema), defaultValues: { channelId: '' } });
   const { isSubmitting } = form.formState;
@@ -153,6 +159,7 @@ function PinForm({ id, pins, channels }: Pick<PinDialogProps, 'id' | 'pins' | 'c
           items={channels}
           includeTypes={[ChannelType.GuildText]}
           requirePermissions={pinRequiredPermissions}
+          disabled={disabled || isSubmitting}
           disabledItemFilter={(ch) => pins.some((pin) => pin.channelId === ch.id)}
         />
         <ControlledFieldError />
@@ -161,7 +168,7 @@ function PinForm({ id, pins, channels }: Pick<PinDialogProps, 'id' | 'pins' | 'c
         <DialogClose render={<Button variant='outline' />} disabled={isSubmitting}>
           閉じる
         </DialogClose>
-        <Button type='submit' disabled={isSubmitting}>
+        <Button type='submit' disabled={disabled || isSubmitting}>
           {isSubmitting ? <Spinner /> : <PinIcon />}
           固定
         </Button>

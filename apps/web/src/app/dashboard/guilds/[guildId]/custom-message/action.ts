@@ -21,6 +21,7 @@ import {
   defaultComponents,
   deleteFormSchema,
   editSentFormSchema,
+  maxPinsPerMessage,
   maxSavedMessages,
   parseMessageUrl,
   pinRequiredPermissions,
@@ -180,6 +181,21 @@ export const pinSavedMessage = guildActionClient
       await assertCustomActionsExist(guildId, components);
 
       const messageId = await db.transaction(async (tx) => {
+        await tx
+          .select({ id: customMessage.id })
+          .from(customMessage)
+          .where(eq(customMessage.id, id))
+          .for('update');
+        const [{ total }] = await tx
+          .select({ total: count() })
+          .from(customMessagePin)
+          .where(eq(customMessagePin.customMessageId, id));
+        if (total >= maxPinsPerMessage) {
+          throw new ActionClientError(
+            `1つのメッセージを固定できるチャンネルは${maxPinsPerMessage}件までです。`,
+          );
+        }
+
         const reserved = await tx
           .insert(customMessagePin)
           .values({ channelId, guildId, customMessageId: id, messageId: '' })

@@ -11,6 +11,7 @@ import { createMessageUserComponentsSchema, SnowflakeRegex } from '@/lib/discord
 z.config(z.locales.ja());
 
 export const maxSavedMessages = 20;
+export const maxPinsPerMessage = 5;
 
 export const defaultComponents: APIMessageTopLevelComponent[] = [
   {
@@ -44,12 +45,8 @@ export const editorFormSchema = z.object({
 });
 
 export const createFormSchema = editorFormSchema.pick({ name: true });
-
 export const updateFormSchema = editorFormSchema.partial().extend({ id: z.uuid() });
-
-export const deleteFormSchema = z.object({
-  id: z.uuid(),
-});
+export const deleteFormSchema = z.object({ id: z.uuid() });
 
 const messageUrlRegex =
   /^https:\/\/(?:(?:ptb|canary)\.)?discord(?:app)?\.com\/channels\/(\d{17,19})\/(\d{17,19})\/(\d{17,19})\/?$/;
