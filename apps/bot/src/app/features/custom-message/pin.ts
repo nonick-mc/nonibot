@@ -7,6 +7,7 @@ import {
   type TextChannel,
 } from 'discord.js';
 import { and, eq, inArray } from 'drizzle-orm';
+import { ignoreDeleteLog, unignoreDeleteLog } from '@/src/app/shared/delete-log-ignore';
 import { db } from '@/src/lib/db';
 
 const RepostDelay = 5_000;
@@ -89,5 +90,11 @@ async function repost(channel: TextChannel) {
       return [];
     });
 
-  await (updated.length ? oldMessage : newMessage).delete();
+  const target = updated.length ? oldMessage : newMessage;
+  // 削除ログの送信先に固定していた際の無限ループ防止
+  ignoreDeleteLog(target.id);
+  await target.delete().catch((e) => {
+    unignoreDeleteLog(target.id);
+    throw e;
+  });
 }
