@@ -65,8 +65,12 @@ export function groupChannelsByCategory(channels: InternalApiChannel[], includeC
   return { categories, groupedChannels, uncategorized };
 }
 
+export const MaxTotalComponents = 40;
+export const MaxTotalTextLength = 4000;
+
 type AnyComponent = {
   type: number;
+  content?: string;
   components?: AnyComponent[];
   accessory?: { type: number };
   items?: { components?: AnyComponent[]; media?: unknown }[];
@@ -80,6 +84,16 @@ export function countTotalComponents(components: AnyComponent[]): number {
     if (component.accessory) count += 1;
     for (const item of component.items ?? []) count += countTotalComponents(item.components ?? []);
     return total + count;
+  }, 0);
+}
+
+/** ネストを含めたテキストの合計文字数を返す */
+export function countTotalTextLength(components: AnyComponent[]): number {
+  return components.reduce((total, component) => {
+    let length = component.content?.length ?? 0;
+    if (component.components) length += countTotalTextLength(component.components);
+    for (const item of component.items ?? []) length += countTotalTextLength(item.components ?? []);
+    return total + length;
   }, 0);
 }
 

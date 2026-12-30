@@ -12,7 +12,12 @@ import {
 } from 'discord-api-types/v10';
 import z from 'zod';
 import emojiRegex from '@/lib/twemoji-regex';
-import { countTotalComponents } from './utils';
+import {
+  countTotalComponents,
+  countTotalTextLength,
+  MaxTotalComponents,
+  MaxTotalTextLength,
+} from './utils';
 
 export const SnowflakeRegex = /^\d{17,19}$/;
 
@@ -194,8 +199,7 @@ function createUserComponentV2Schema(
     expanded: z.boolean().optional(),
     components: z
       .array(z.discriminatedUnion('type', ComponentsInCollapsibleItem))
-      .min(1, '要素が少なくとも1つ以上必要です。')
-      .max(10),
+      .min(1, '要素が少なくとも1つ以上必要です。'),
   });
 
   const Collapsible = z.object({
@@ -220,8 +224,7 @@ function createUserComponentV2Schema(
     spoiler: z.boolean().optional(),
     components: z
       .array(z.discriminatedUnion('type', ComponentsInContainer))
-      .min(1, '要素が少なくとも1つ以上必要です。')
-      .max(10),
+      .min(1, '要素が少なくとも1つ以上必要です。'),
   });
 
   const TopLevelComponent = z.discriminatedUnion('type', [Container, ...ComponentsInContainer]);
@@ -254,10 +257,16 @@ export function createMessageUserComponentsSchema(
     .array(TopLevelComponent)
     .min(1, '要素が少なくとも1つ以上必要です。')
     .superRefine((components, ctx) => {
-      if (countTotalComponents(components) > 40) {
+      if (countTotalComponents(components) > MaxTotalComponents) {
         ctx.addIssue({
           code: 'custom',
-          message: '要素の合計が40を超えています',
+          message: `要素の合計が${MaxTotalComponents}を超えています`,
+        });
+      }
+      if (countTotalTextLength(components) > MaxTotalTextLength) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `テキストの合計が${MaxTotalTextLength}文字を超えています`,
         });
       }
       // custom_idはコンポーネントの種類に関係なくメッセージ内で一意である必要がある
