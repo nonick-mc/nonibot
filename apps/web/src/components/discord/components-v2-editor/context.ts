@@ -1,4 +1,6 @@
 import { createContext, useContext } from 'react';
+import { useFormContext, useWatch } from 'react-hook-form';
+import { countTotalComponents, MaxTotalComponents } from '@/lib/discord/utils';
 import type { MessageResources } from '../resources';
 
 type ComponentEditorContextValue = {
@@ -24,4 +26,13 @@ export const EditorResourcesContext = createContext<MessageResources>({});
 
 export function useEditorResources() {
   return useContext(EditorResourcesContext);
+}
+
+export function useIsComponentLimitReached() {
+  const { control } = useFormContext();
+  return useWatch({
+    control,
+    name: 'components',
+    compute: (components) => countTotalComponents(components ?? []) >= MaxTotalComponents,
+  });
 }

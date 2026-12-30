@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils';
 import { DiscordMessage } from '../preview/message';
 import type { MessageResources } from '../resources';
 import { ComponentsV2Editor } from '.';
-import { EditorResourcesContext } from './context';
+import { EditorResourcesContext, useIsComponentLimitReached } from './context';
 import { AddComponentMenuItems } from './editors/component-list';
 import { defaultComponentValues } from './schema';
 
@@ -35,12 +35,13 @@ export function ComponentsV2EditorPanel({ resources = {}, footer }: ComponentsV2
     control: form.control,
     name: 'components',
   });
+  const isLimitReached = useIsComponentLimitReached();
 
   const addMenu = (
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button className='max-sm:w-full' variant='outline' disabled={fields.length >= 10}>
+          <Button className='max-sm:w-full' variant='outline' disabled={isLimitReached}>
             <PlusIcon />
             要素を追加
           </Button>

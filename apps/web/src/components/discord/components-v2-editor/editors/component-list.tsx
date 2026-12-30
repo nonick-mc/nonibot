@@ -27,6 +27,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
+import { useIsComponentLimitReached } from '../context';
 import { defaultComponentValues } from '../schema';
 import { ComponentEditorByType } from './index';
 
@@ -67,6 +68,7 @@ type ComponentListFieldProps = Pick<AddComponentMenuItemsProps, 'exclude'> & {
 export function ComponentListField({ name, label, exclude }: ComponentListFieldProps) {
   const { control } = useFormContext();
   const { fields, append, remove, move } = useFieldArray({ control, name });
+  const isLimitReached = useIsComponentLimitReached();
 
   return (
     <ControlledField control={control} name={name}>
@@ -105,7 +107,7 @@ export function ComponentListField({ name, label, exclude }: ComponentListFieldP
                 className='sm:w-fit text-foreground'
                 variant='outline'
                 size='sm'
-                disabled={fields.length >= 10}
+                disabled={isLimitReached}
               />
             }
           >
