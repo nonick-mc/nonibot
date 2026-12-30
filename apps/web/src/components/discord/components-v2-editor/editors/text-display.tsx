@@ -68,7 +68,11 @@ function RoleMentionInsertButton({ textareaRef }: TextareaInsertComponentProps) 
     >
       <Tooltip>
         <TooltipTrigger
-          render={<DropdownMenuTrigger render={<InputGroupButton size='icon-xs' />} />}
+          render={
+            <DropdownMenuTrigger
+              render={<InputGroupButton size='icon-xs' aria-label='メンション' />}
+            />
+          }
         >
           <AtSignIcon />
         </TooltipTrigger>
@@ -134,7 +138,11 @@ function ChannelMentionInsertButton({ textareaRef }: TextareaInsertComponentProp
     >
       <Tooltip>
         <TooltipTrigger
-          render={<DropdownMenuTrigger render={<InputGroupButton size='icon-xs' />} />}
+          render={
+            <DropdownMenuTrigger
+              render={<InputGroupButton size='icon-xs' aria-label='チャンネル' />}
+            />
+          }
         >
           <HashIcon />
         </TooltipTrigger>
@@ -189,7 +197,7 @@ function EmojiInsertButton({ textareaRef }: TextareaInsertComponentProps) {
       align='end'
     >
       <Tooltip>
-        <TooltipTrigger render={<DiscordEmojiPickerTrigger />}>
+        <TooltipTrigger render={<DiscordEmojiPickerTrigger aria-label='絵文字' />}>
           <SmileIcon />
         </TooltipTrigger>
         <TooltipContent>絵文字</TooltipContent>

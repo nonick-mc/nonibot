@@ -215,7 +215,9 @@ function InteractiveButtonCard({
         title={title}
         headerActions={
           <Popover>
-            <PopoverTrigger render={<Button variant='ghost' size='icon-sm' />}>
+            <PopoverTrigger
+              render={<Button variant='ghost' size='icon-sm' aria-label={`${title}の設定`} />}
+            >
               <SlidersHorizontalIcon />
             </PopoverTrigger>
             <PopoverContent className='w-auto' align='end'>

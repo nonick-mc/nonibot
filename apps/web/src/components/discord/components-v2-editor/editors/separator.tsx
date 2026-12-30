@@ -32,7 +32,9 @@ export function SeparatorEditor() {
       withSortableItemHandle
       headerActions={
         <Popover>
-          <PopoverTrigger render={<Button variant='ghost' size='icon-sm' />}>
+          <PopoverTrigger
+            render={<Button variant='ghost' size='icon-sm' aria-label='区切り線の設定' />}
+          >
             <SlidersHorizontalIcon />
           </PopoverTrigger>
           <PopoverContent align='end'>

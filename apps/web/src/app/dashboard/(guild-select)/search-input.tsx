@@ -24,7 +24,7 @@ export function SearchInput() {
       </InputGroupAddon>
       {query && (
         <InputGroupAddon align='inline-end'>
-          <InputGroupButton onClick={() => setQuery(null)} size='icon-sm'>
+          <InputGroupButton onClick={() => setQuery(null)} size='icon-sm' aria-label='検索をクリア'>
             <XIcon className='mt-0.5' />
           </InputGroupButton>
         </InputGroupAddon>

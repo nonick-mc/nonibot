@@ -121,6 +121,8 @@ export function ThumbnailEditor({
                         <InputGroupButton
                           onClick={() => field.onChange(!field.value)}
                           size='icon-xs'
+                          aria-label='ネタバレ添付ファイル'
+                          aria-pressed={Boolean(field.value)}
                         />
                       }
                     >
