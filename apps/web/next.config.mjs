@@ -11,6 +11,13 @@ const nextConfig = {
     remotePatterns: [new URL('https://cdn.nonick.net/**')],
   },
   typedRoutes: true,
+  redirects: async () => [
+    {
+      source: '/docs/advanced/self-host',
+      destination: '/docs/reference/self-host',
+      permanent: true,
+    },
+  ],
 };
 
 const withMDX = createMDX({});
