@@ -1,0 +1,167 @@
+---
+title: メッセージの要素
+description: メッセージのカスタマイズに使用できる要素と、設定できる項目を紹介します。
+icon: Blocks
+lastModified: 2027-01-01
+---
+
+import {
+  Box,
+  Images,
+  LayoutList,
+  ListCollapse,
+  RectangleEllipsis,
+  SeparatorHorizontal,
+  Type,
+} from 'lucide-react'
+
+## 概要
+
+カスタムメッセージや[入室メッセージ](/docs/features/join-message)など、nonibot上でカスタマイズできるメッセージは、Discordの[Components V2](https://discord.com/developers/docs/components/reference)に準拠しています。
+テキストや画像、ボタンなどの要素を組み合わせて、自由にメッセージの内容を設定することができます。
+
+![メッセージ要素のイメージ図](https://cdn.nonick.net/nonibot/message-components/overview.webp)
+
+要素 | 説明
+--- | ---
+<Type className="inline size-4 mr-1.5 align-text-bottom text-muted-foreground" aria-hidden />[テキスト](#テキスト) | 文章を表示します。
+<LayoutList className="inline size-4 mr-1.5 align-text-bottom text-muted-foreground" aria-hidden />[セクション](#セクション) | テキストの横に画像やボタンを表示します。
+<Images className="inline size-4 mr-1.5 align-text-bottom text-muted-foreground" aria-hidden />[ギャラリー](#ギャラリー) | 複数の画像をまとめて表示します。
+<SeparatorHorizontal className="inline size-4 mr-1.5 align-text-bottom text-muted-foreground" aria-hidden />[区切り線](#区切り線) | 要素の間に線や余白を追加します。
+<RectangleEllipsis className="inline size-4 mr-1.5 align-text-bottom text-muted-foreground" aria-hidden />[アクション行](#アクション行) | ボタンを横に並べて表示します。
+<ListCollapse className="inline size-4 mr-1.5 align-text-bottom text-muted-foreground" aria-hidden />[折りたたみ](#折りたたみ) | クリックで開閉できる項目を表示します。
+<Box className="inline size-4 mr-1.5 align-text-bottom text-muted-foreground" aria-hidden />[コンテナ](#コンテナ) | 複数の要素を枠で囲んで表示します。
+
+---
+
+## 要素
+
+### テキスト
+
+通常のメッセージと同様に、任意の文章を表示することができる要素です。  
+見出しや太字、リストなど、Discordの[マークダウン](https://support.discord.com/hc/ja/articles/210298617)を使用することができます。
+
+![テキストのイメージ図](https://cdn.nonick.net/nonibot/message-components/textdisplay.webp)
+
+---
+
+### セクション
+
+文章の右側に画像やボタンを1つ並べて表示することができる要素です。  
+ゲームの紹介文にアイコン画像を添えたり、説明文のすぐ横にボタンを置いたりする場合に便利です。
+
+![セクションのイメージ図](https://cdn.nonick.net/nonibot/message-components/section.webp)
+
+設定 | 説明
+--- | ---
+メインコンテンツ | 左側に表示する[テキスト](#テキスト)です。最大3つまで追加できます。
+アクセサリー | 右側に表示する画像やボタンです。[サムネイル](#サムネイル)・ボタンのいずれか1つを設定できます。
+
+<Callout>
+セクションでは、**アクセサリー**を必ず設定する必要があります。文章のみを表示する場合は、[テキスト](#テキスト)を使用してください。
+</Callout>
+
+#### サムネイル
+
+セクションの右側に小さな正方形の画像を表示することができる要素です。  
+
+![サムネイルのイメージ図](https://cdn.nonick.net/nonibot/message-components/thumbnail.webp)
+
+設定 | 説明
+--- | ---
+画像 | 表示する画像のURLです。
+ネタバレ | 画像のネタバレ状態（クリックするまでぼかし表示にするか）を指定します。
+大きさ | 画像の大きさです。`大` `中` `小`から選択できます。<br/>`大(レスポンシブ)` `中(レスポンシブ)`では、画面の幅が狭いときに画像が小さく表示されます。
+
+---
+
+### ギャラリー
+
+1枚から10枚までの画像をまとめて表示することができる要素です。  
+イベントの写真やお知らせの画像などを大きく見せたい場合に活用することができます。
+
+![ギャラリーのイメージ図](https://cdn.nonick.net/nonibot/message-components/mediagallery.webp)
+
+設定 | 説明
+--- | ---
+画像 | 表示する画像のURLです。
+ネタバレ | 画像のネタバレ状態（クリックするまでぼかし表示にするか）を指定します。
+
+---
+
+### 区切り線
+
+区切り線は、要素と要素の間に線や余白を入れることができる要素です。  
+
+![区切り線のイメージ図](https://cdn.nonick.net/nonibot/message-components/separator.webp)
+
+設定 | 説明
+--- | ---
+間隔の大きさ | 余白の大きさです。`小` `大`から選択できます。
+線の表示 | 線を表示するかどうかを設定できます。無効にすると、余白のみが追加されます。
+
+---
+
+### アクション行
+
+アクション行は、ボタンや選択メニューを横一列に並べて表示することができる要素です。ボタンと選択メニューは同じアクション行に配置することはできません。ボタンのみ、1つのアクション行に最大5つまで追加できます。
+
+<Callout type="warning">
+nonibotのメッセージエディターでは、現時点では選択メニューの設置をサポートしていません。
+</Callout>
+
+![アクション行のイメージ図](https://cdn.nonick.net/nonibot/message-components/actionrow.webp)
+
+---
+
+### 折りたたみ
+
+折りたたみは、見出しをクリックして中身を開いたり閉じたりすることができる要素です。項目は最大10個まで追加できます。  
+よくある質問や更新内容など、長くなりがちな内容をまとめたい場合に便利です。
+
+![折りたたみのイメージ図](https://cdn.nonick.net/nonibot/message-components/collapsible.webp)
+
+設定 | 説明
+--- | ---
+ラベル | 項目の見出しです。（最大100文字）
+説明 | 項目の説明です。（最大100文字・省略可）
+初期状態 | 項目を最初から開いた状態にするか指定できます。
+要素 | 項目を開いた際に表示する要素です。
+
+---
+
+### コンテナ
+
+コンテナは、複数の要素を枠で囲み、1つのまとまりとして表示することができる要素です。  
+枠の左側に任意の色の線を付けて、メッセージを目立たせることもできます。
+
+![コンテナのイメージ図](https://cdn.nonick.net/nonibot/message-components/container.webp)
+
+設定 | 説明
+--- | ---
+アクセントカラー | 枠の左側に表示される線の色です。（省略可）
+ネタバレ | コンテナのネタバレ状態（クリックするまでぼかし表示にするか）を指定します。
+要素 | コンテナの中に表示する要素です。
+
+---
+
+## 要素の制限
+
+### メッセージ全体の上限
+
+項目 | 上限
+--- | ---
+要素の数 | 40個
+テキストの文字数 | 合計4000文字
+
+要素の数には、コンテナやセクションなどの中にある要素も含まれます。
+例えば、テキスト1つとサムネイルを設定したセクションは`テキスト` + `サムネイル` + `セクション` = 3個として数えられます。
+
+### 要素の中に追加できる要素
+
+要素 | 追加できる要素
+--- | ---
+コンテナ | コンテナ以外のすべての要素
+折りたたみ | テキスト・セクション・ギャラリー・区切り線・アクション行
+セクション | テキスト・サムネイル・ボタン
+アクション行 | ボタン
