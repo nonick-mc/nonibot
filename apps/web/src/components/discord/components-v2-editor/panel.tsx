@@ -1,4 +1,5 @@
-import { EyeIcon, PencilIcon, PlusIcon } from 'lucide-react';
+import { EyeIcon, MoonIcon, PencilIcon, PlusIcon, SunIcon } from 'lucide-react';
+import { useTheme } from 'next-themes';
 import { type ReactNode, useState } from 'react';
 import { useFieldArray, useFormContext, Watch } from 'react-hook-form';
 import type { z } from 'zod';
@@ -11,6 +12,7 @@ import {
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { MessageUserComponentsSchema } from '@/lib/discord/zod';
 import { cn } from '@/lib/utils';
+import type { PreviewTheme } from '../preview/context';
 import { DiscordMessage } from '../preview/message';
 import type { MessageResources } from '../resources';
 import { ComponentsV2Editor } from '.';
@@ -30,6 +32,10 @@ type ComponentsV2EditorPanelProps = {
  */
 export function ComponentsV2EditorPanel({ resources = {}, footer }: ComponentsV2EditorPanelProps) {
   const [activeTab, setActiveTab] = useState<'editor' | 'preview'>('editor');
+  const { resolvedTheme } = useTheme();
+  // 未選択の間は、現在適用されているテーマに合わせる
+  const [selectedTheme, setSelectedTheme] = useState<PreviewTheme>();
+  const previewTheme = selectedTheme ?? (resolvedTheme === 'light' ? 'light' : 'dark');
   const form = useFormContext<{ components: z.input<MessageUserComponentsSchema> }>();
   const { fields, append, remove, move } = useFieldArray({
     control: form.control,
@@ -82,17 +88,39 @@ export function ComponentsV2EditorPanel({ resources = {}, footer }: ComponentsV2
           remove={remove}
           move={move}
         />
-        <Watch
-          control={form.control}
-          name='components'
-          render={(components) => (
-            <DiscordMessage
-              components={components}
-              resources={resources}
-              className={cn('flex-1 min-w-0 rounded-xl', activeTab === 'editor' && 'max-md:hidden')}
-            />
+        <div
+          className={cn(
+            'relative flex flex-1 min-w-0 flex-col',
+            activeTab === 'editor' && 'max-md:hidden',
           )}
-        />
+        >
+          <Watch
+            control={form.control}
+            name='components'
+            render={(components) => (
+              <DiscordMessage
+                components={components}
+                resources={resources}
+                theme={previewTheme}
+                className='flex-1 min-h-0 rounded-xl'
+              />
+            )}
+          />
+          <Tabs
+            className='absolute top-2 right-2'
+            value={previewTheme}
+            onValueChange={(v) => setSelectedTheme(v as PreviewTheme)}
+          >
+            <TabsList className='h-8!' aria-label='プレビューのテーマ'>
+              <TabsTrigger value='light' aria-label='ライト' title='ライト'>
+                <SunIcon />
+              </TabsTrigger>
+              <TabsTrigger value='dark' aria-label='ダーク' title='ダーク'>
+                <MoonIcon />
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </div>
       </div>
       {footer(addMenu)}
     </EditorResourcesContext.Provider>

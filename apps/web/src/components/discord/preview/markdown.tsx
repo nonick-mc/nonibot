@@ -7,10 +7,11 @@ import type { ParserRules } from 'discord-markdown-parser/dist/simple-markdown';
 import type { PropsWithChildren } from 'react';
 import { Fragment, type ReactNode, useContext, useState } from 'react';
 import { Twemoji as TwemojiImage } from '@/components/twemoji';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { PreviewResourcesContext } from './context';
 import { ChannelMention, GuildNavigationMention, Mention, RoleMention } from './mention';
+import { PlaceholderTooltipContent } from './placeholder-tooltip';
 
 // Component
 export function InlineCode({ children }: PropsWithChildren) {
@@ -363,7 +364,7 @@ function renderNode(node: ASTNode, key: number, placeholders: Placeholder | unde
           >
             {placeholderKey}
           </TooltipTrigger>
-          <TooltipContent>{placeholder.description}</TooltipContent>
+          <PlaceholderTooltipContent>{placeholder.description}</PlaceholderTooltipContent>
         </Tooltip>
       );
     }

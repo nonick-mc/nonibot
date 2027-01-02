@@ -77,7 +77,8 @@
   --color-discord-button-border: var(--discord-button-border);
 }
 
-:root {
+:root,
+.light {
   --primary: oklch(0.546 0.245 262.881);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);

@@ -3,9 +3,10 @@
 import type { Placeholder } from '@repo/placeholders';
 import { ImageIcon } from 'lucide-react';
 import { useContext } from 'react';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { PreviewResourcesContext } from './context';
+import { PlaceholderTooltipContent } from './placeholder-tooltip';
 
 const PlaceHolderRegex = /^\{\{\s*(\w+)\s*\}\}$/;
 
@@ -70,7 +71,7 @@ export function DiscordImage({ src, alt, className, spoiler }: DiscordImageProps
   return (
     <Tooltip>
       <TooltipTrigger render={image} />
-      <TooltipContent>{placeholder.description}</TooltipContent>
+      <PlaceholderTooltipContent>{placeholder.description}</PlaceholderTooltipContent>
     </Tooltip>
   );
 }
