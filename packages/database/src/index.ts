@@ -1,4 +1,5 @@
-﻿export * from './schema/audit-log';
+﻿export * from './schema/announcement';
+export * from './schema/audit-log';
 export * from './schema/auth';
 export * from './schema/custom-action';
 export * from './schema/custom-message';
