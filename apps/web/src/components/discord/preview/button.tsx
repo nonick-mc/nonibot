@@ -7,11 +7,15 @@ import { Emoji, Twemoji } from './markdown';
 
 type DiscordButtonEmoji = { id?: string; name: string; animated?: boolean };
 
-// Secondary・Linkはshadcn/uiのoutlineボタンをそのまま使用する
+const GrayButtonClass =
+  'border-discord-button-border bg-discord-button text-discord-strong hover:bg-[rgb(148_148_156/20%)] hover:text-discord-strong';
+
 const ButtonStyleClass: Partial<Record<ButtonStyle, string>> = {
-  [ButtonStyle.Primary]: 'bg-discord-primary text-white hover:bg-discord-primary/80',
-  [ButtonStyle.Success]: 'bg-discord-success text-white hover:bg-discord-success/80',
-  [ButtonStyle.Danger]: 'bg-discord-danger text-white hover:bg-discord-danger/80',
+  [ButtonStyle.Secondary]: GrayButtonClass,
+  [ButtonStyle.Link]: GrayButtonClass,
+  [ButtonStyle.Primary]: 'border-white/8 bg-discord-primary text-white hover:bg-discord-primary/80',
+  [ButtonStyle.Success]: 'border-white/8 bg-discord-success text-white hover:bg-discord-success/80',
+  [ButtonStyle.Danger]: 'border-white/8 bg-discord-danger text-white hover:bg-discord-danger/80',
 };
 
 export function DiscordButtonEmoji({ id, name, animated }: DiscordButtonEmoji) {
@@ -43,7 +47,7 @@ export function DiscordButton({
           : 'default'
       }
       className={cn(
-        'max-w-full rounded-lg py-0.75 px-2.75 [&_img]:size-4.5!',
+        'max-w-full rounded-md py-0.75 px-2.75',
         ButtonStyleClass[buttonStyle],
         className,
       )}
@@ -55,7 +59,7 @@ export function DiscordButton({
         </span>
       )}
       {label && <span className='truncate text-sm'>{label}</span>}
-      {buttonStyle === ButtonStyle.Link && <ExternalLinkIcon />}
+      {buttonStyle === ButtonStyle.Link && <ExternalLinkIcon className='ml-1' />}
     </Button>
   );
 }

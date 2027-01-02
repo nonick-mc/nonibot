@@ -7,18 +7,19 @@ import type { ParserRules } from 'discord-markdown-parser/dist/simple-markdown';
 import type { PropsWithChildren } from 'react';
 import { Fragment, type ReactNode, useContext, useState } from 'react';
 import { Twemoji as TwemojiImage } from '@/components/twemoji';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { PreviewResourcesContext } from './context';
 import { ChannelMention, GuildNavigationMention, Mention, RoleMention } from './mention';
+import { PlaceholderTooltipContent } from './placeholder-tooltip';
 
 // Component
 export function InlineCode({ children }: PropsWithChildren) {
   return (
     <code
       className={cn(
-        'inline-block ring-1 ring-inset ring-border rounded px-0.75 font-mono ',
-        'bg-[#f2f3f5] text-[#080a0c] dark:bg-[#1e1f22] dark:text-[#dbdee1]',
+        'inline-block ring-1 ring-inset ring-discord-code-border rounded px-0.75 font-mono ',
+        'bg-discord-code',
         'text-[13.6px] in-[.discord-container]:text-[11.9px] in-[.discord-container]:leading-4.5',
       )}
     >
@@ -29,7 +30,7 @@ export function InlineCode({ children }: PropsWithChildren) {
 
 export function CodeBlock({ children }: PropsWithChildren) {
   return (
-    <pre className='border whitespace-pre-wrap rounded-sm p-[7] font-mono text-[0.85em] bg-[#f2f3f5] text-[#080a0c] dark:bg-[#1e1f22] dark:text-[#dbdee1]'>
+    <pre className='border border-discord-code-border whitespace-pre-wrap rounded p-1.75 font-mono text-[14px] leading-4.5 bg-discord-code text-discord-code-foreground'>
       <code>{children}</code>
     </pre>
   );
@@ -38,7 +39,7 @@ export function CodeBlock({ children }: PropsWithChildren) {
 export function BlockQuote({ children }: PropsWithChildren) {
   return (
     <div className='my-1 flex justify-stretch'>
-      <div className='bg-[#c4c9ce] w-1 rounded-sm dark:bg-[#4e5058]' />
+      <div className='bg-discord-quote w-1 rounded' />
       <blockquote className='flex-1 pl-3 pr-2 mb-0.5 text-muted-foreground'>{children}</blockquote>
     </div>
   );
@@ -74,7 +75,7 @@ export function SpoilerText({ children }: { children: ReactNode }) {
 
 export function Link({ href, children }: { href: string; children?: ReactNode }) {
   return (
-    <a href={href} className='text-[#00a8fc] hover:underline' target='_blank' rel='noreferrer'>
+    <a href={href} className='text-discord-link hover:underline' target='_blank' rel='noreferrer'>
       {children ?? href}
     </a>
   );
@@ -97,7 +98,7 @@ export function PlainText({ children }: PropsWithChildren) {
 
 export function Twemoji({ name }: { name: string }) {
   return (
-    <TwemojiImage className='m-0 inline-block h-[1.5em] w-[1.5em] align-text-bottom'>
+    <TwemojiImage className='m-0 inline-block h-[1.375em] w-[1.375em] align-text-bottom'>
       {name}
     </TwemojiImage>
   );
@@ -267,10 +268,12 @@ function renderNode(node: ASTNode, key: number, placeholders: Placeholder | unde
       const Tag = ordered ? 'ol' : 'ul';
       return (
         <Fragment key={key}>
-          <Tag className={cn('my-1 pl-5', ordered ? 'list-decimal' : 'list-disc')}>
+          <Tag className={cn('mt-1', ordered ? 'list-decimal pl-5' : 'list-disc pl-4')}>
             {items.map((item, i) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: <explanation>
-              <li key={i}>{renderNodes(item, placeholders)}</li>
+              <li key={i} className='mb-1'>
+                {renderNodes(item, placeholders)}
+              </li>
             ))}
           </Tag>
           {(node.trailingNewline as boolean) && <br />}
@@ -286,7 +289,7 @@ function renderNode(node: ASTNode, key: number, placeholders: Placeholder | unde
         <Tag
           key={key}
           className={cn(
-            'font-extrabold',
+            'font-semibold text-discord-strong',
             HeadingSizeClass[level],
             'not-in-[.discord-container]:my-2',
             'in-[.discord-container]:not-first:mt-4',
@@ -361,7 +364,7 @@ function renderNode(node: ASTNode, key: number, placeholders: Placeholder | unde
           >
             {placeholderKey}
           </TooltipTrigger>
-          <TooltipContent>{placeholder.description}</TooltipContent>
+          <PlaceholderTooltipContent>{placeholder.description}</PlaceholderTooltipContent>
         </Tooltip>
       );
     }

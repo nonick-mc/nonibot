@@ -3,8 +3,8 @@ import type { CSSProperties, PropsWithChildren } from 'react';
 import { useContext } from 'react';
 import { cn } from '@/lib/utils';
 import { ChannelTypeIcon } from '../channel-type-icon';
-import { PreviewResourcesContext } from './context';
 import { toHexColor } from '../role-color';
+import { PreviewResourcesContext } from './context';
 
 type MentionProps = PropsWithChildren<{
   color?: string;
@@ -17,7 +17,7 @@ export function Mention({ color, textGradient, children }: MentionProps) {
       <span
         style={{ '--mention-color': color } as CSSProperties}
         className={cn(
-          'inline-flex items-center gap-0.5 cursor-pointer rounded px-0.5 transition-colors',
+          'inline-flex items-center gap-0.5 cursor-pointer rounded-[3px] px-0.5 font-medium transition-colors',
           '[&_svg]:mt-0.5 [&_svg]:size-[1em]',
           'bg-(--mention-color)/10 hover:bg-(--mention-color)/30',
           !textGradient && 'text-(--mention-color)',
@@ -38,7 +38,7 @@ export function Mention({ color, textGradient, children }: MentionProps) {
   }
 
   return (
-    <span className='inline-flex items-center align-bottom gap-0.5 cursor-pointer rounded px-0.5 transition-colors bg-discord-primary/10 text-[#4752c4] hover:bg-discord-primary hover:text-white dark:bg-discord-primary/30 dark:text-[#c9cdfb] dark:hover:bg-discord-primary dark:hover:text-white [&_svg]:mt-0.5 [&_svg]:size-[1em]'>
+    <span className='inline-flex items-center align-bottom gap-0.5 cursor-pointer rounded-[3px] px-0.5 font-medium transition-colors bg-discord-primary/24 text-discord-mention hover:bg-discord-primary hover:text-white [&_svg]:mt-0.5 [&_svg]:size-[1em]'>
       {children}
     </span>
   );
