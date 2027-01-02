@@ -6,7 +6,8 @@
     "start": "node dist/index.mjs",
     "dev": "tsx watch src",
     "build": "tsc --noEmit && tsdown",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "test:db": "node --import tsx --test tests/db.test.ts"
   },
   "type": "module",
   "dependencies": {
