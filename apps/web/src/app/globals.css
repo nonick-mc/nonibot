@@ -64,6 +64,17 @@
   --color-discord-spoiler: var(--discord-spoiler);
   --color-discord-success: var(--discord-success);
   --color-discord-danger: var(--discord-danger);
+  --color-discord-strong: var(--discord-strong);
+  --color-discord-secondary: var(--discord-secondary);
+  --color-discord-timestamp: var(--discord-timestamp);
+  --color-discord-link: var(--discord-link);
+  --color-discord-mention: var(--discord-mention);
+  --color-discord-code: var(--discord-code);
+  --color-discord-code-foreground: var(--discord-code-foreground);
+  --color-discord-code-border: var(--discord-code-border);
+  --color-discord-quote: var(--discord-quote);
+  --color-discord-button: var(--discord-button);
+  --color-discord-button-border: var(--discord-button-border);
 }
 
 :root {
@@ -114,6 +125,20 @@
   --discord-danger: rgb(210 45 58);
   --discord-card: rgb(254.75, 254.75, 254.75);
   --discord-spoiler: rgb(143.77, 144.15, 151.36);
+  --discord-strong: #28282d;
+  --discord-secondary: #6c6d76;
+  --discord-timestamp: #70717a;
+  --discord-link: #006dd4;
+  --discord-mention: #2e3c88;
+  --discord-code: rgb(77 102 230 / 4%);
+  --discord-code-foreground: #36373e;
+  --discord-code-border: rgb(150 150 160 / 40%);
+  --discord-quote: #c5c6ca;
+  --discord-button: rgb(148 148 156 / 12%);
+  --discord-button-border: rgb(150 150 160 / 20%);
+  --discord-foreground: #2e2e34;
+  --discord-muted-foreground: #595a63;
+  --discord-border: rgb(151 151 158 / 28%);
 }
 
 .dark {
@@ -160,10 +185,29 @@
   --discord-background: rgb(26.054, 26.054, 30.353);
   --discord-card: rgb(35.922, 35.922, 41.324);
   --discord-spoiler: rgb(102.59, 103.08, 112.41);
+  --discord-strong: #fbfbfb;
+  --discord-secondary: #96979e;
+  --discord-timestamp: #81828a;
+  --discord-link: #4d96ee;
+  --discord-mention: #a9bbff;
+  --discord-code: rgb(89 102 242 / 8%);
+  --discord-code-foreground: #e4e4e6;
+  --discord-code-border: rgb(150 150 160 / 20%);
+  --discord-quote: #474851;
+  --discord-button-border: rgb(153 153 153 / 4%);
+  --discord-foreground: #efeff1;
+  --discord-muted-foreground: #abacb2;
+  --discord-border: rgb(148 148 156 / 12%);
 }
 
 @utility container {
   @apply px-6 mx-auto;
+}
+
+@utility discord-theme {
+  --foreground: var(--discord-foreground);
+  --muted-foreground: var(--discord-muted-foreground);
+  --border: var(--discord-border);
 }
 
 @utility discord-container {

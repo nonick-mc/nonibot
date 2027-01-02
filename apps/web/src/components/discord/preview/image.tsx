@@ -3,9 +3,9 @@
 import type { Placeholder } from '@repo/placeholders';
 import { ImageIcon } from 'lucide-react';
 import { useContext } from 'react';
-import { PreviewResourcesContext } from './context';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
+import { PreviewResourcesContext } from './context';
 
 const PlaceHolderRegex = /^\{\{\s*(\w+)\s*\}\}$/;
 
@@ -32,7 +32,7 @@ export function DiscordImage({ src, alt, className, spoiler }: DiscordImageProps
   const image = (
     <div
       className={cn(
-        'relative overflow-hidden rounded-sm @container',
+        'relative overflow-hidden rounded-[2px] @container',
         { border: spoiler || isUrlPlaceholder, 'border-primary': isUrlPlaceholder },
         className,
       )}

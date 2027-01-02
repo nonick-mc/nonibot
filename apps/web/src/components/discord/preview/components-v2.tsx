@@ -98,14 +98,14 @@ export function MediaGallery({ component }: ComponentProps<ComponentType.MediaGa
         src={items[0].media.url}
         alt={items[0].description ?? undefined}
         spoiler={items[0].spoiler}
-        className={cn(isPlaceholder && 'aspect-square')}
+        className={cn('rounded-md', isPlaceholder && 'aspect-square')}
       />
     );
   }
 
   if (items.length === 3) {
     return (
-      <div className='grid grid-cols-2 gap-1 overflow-hidden'>
+      <div className='grid grid-cols-2 gap-1 overflow-hidden rounded-md'>
         <DiscordImage
           src={items[0].media.url}
           alt={items[0].description ?? undefined}
@@ -127,7 +127,7 @@ export function MediaGallery({ component }: ComponentProps<ComponentType.MediaGa
   }
 
   return (
-    <div className='grid grid-cols-2 gap-1 overflow-hidden'>
+    <div className='grid grid-cols-2 gap-1 overflow-hidden rounded-md'>
       {items.map((item, i) => (
         <DiscordImage
           // biome-ignore lint/suspicious/noArrayIndexKey: There are no usable elements other than the index
@@ -200,7 +200,7 @@ export function Collapsible({ component }: ComponentProps<ComponentType.Collapsi
                 {item.label}
               </div>
               {item.description && (
-                <div className='line-clamp-2 text-[12px] leading-4 text-muted-foreground'>
+                <div className='line-clamp-2 text-[12px] leading-4 text-discord-secondary'>
                   {item.description}
                 </div>
               )}
@@ -228,7 +228,7 @@ export function Container({ component }: ComponentProps<ComponentType.Container>
   if (!component.components.length) return null;
 
   return (
-    <div className='relative overflow-hidden rounded-lg border bg-discord-card'>
+    <div className='relative overflow-hidden rounded-md border bg-discord-card'>
       <div
         className={cn('relative', component.spoiler && 'blur-xl pointer-events-none select-none')}
       >

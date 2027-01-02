@@ -41,7 +41,7 @@ export function DiscordMessage({
   const { username, avatarUrl, showAppTag, verified } = author;
   const [renderTime] = useState(() => new Date());
   const timeStr = renderTime.toLocaleTimeString('ja-JP', {
-    hour: '2-digit',
+    hour: 'numeric',
     minute: '2-digit',
     hour12: false,
   });
@@ -50,25 +50,29 @@ export function DiscordMessage({
     <PreviewResourcesContext.Provider value={resources}>
       <div
         className={cn(
-          'flex flex-col max-sm:p-4 p-6 bg-discord-background border rounded-lg text-foreground',
+          'flex flex-col max-sm:p-4 p-6 bg-discord-background border rounded-lg',
           { 'opacity-50': disabled },
           className,
         )}
       >
-        <div className='min-h-0 flex-1 overflow-y-auto scroll-fade-y no-scrollbar'>
-          <div className='flex gap-3'>
+        <div className='discord-theme min-h-0 flex-1 overflow-y-auto scroll-fade-y no-scrollbar text-foreground'>
+          <div className='flex gap-4'>
             {/** biome-ignore lint/performance/noImgElement: ユーザーが任意にURLを指定できるため */}
             <img src={avatarUrl} alt={username} className='mt-0.5 size-10 shrink-0 rounded-full' />
             <div className='flex-1 min-w-0'>
-              <div className='flex flex-wrap items-center gap-1.5'>
-                <span className='text-sm font-medium leading-none'>{username}</span>
+              <div className='flex flex-wrap items-center gap-x-1'>
+                <span className='text-base font-medium leading-5.5 text-discord-strong'>
+                  {username}
+                </span>
                 {showAppTag && (
-                  <span className='flex rounded bg-discord-primary px-1 py-0.5 text-xs font-semibold leading-none text-white'>
-                    {verified && <CheckIcon className='mt-0.5 size-3' />}
+                  <span className='flex h-3.75 items-center rounded bg-discord-primary px-[4.4px] text-[12.8px] font-semibold leading-3.75 text-white'>
+                    {verified && <CheckIcon className='-ml-[3.2px] size-4' />}
                     アプリ
                   </span>
                 )}
-                <span className='text-xs leading-none text-muted-foreground'>{timeStr}</span>
+                <span className='ml-1 text-xs font-medium leading-5.5 text-discord-timestamp'>
+                  {timeStr}
+                </span>
               </div>
               <div className='@container/message max-w-150'>
                 {components.length > 0 && (
