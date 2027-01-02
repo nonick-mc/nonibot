@@ -3,6 +3,7 @@ import { CurrentGuildProvider } from '@/components/discord/current-guild';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { verifyDashboardAccessPermission } from '@/lib/dal';
 import { getGuild } from '@/lib/discord/api';
+import { AnnouncementBanner } from '../../announcement-banner';
 import { AppSidebar } from './app-sidebar';
 import { getFeatureStatuses } from './feature-status';
 import { Navbar } from './navbar';
@@ -26,6 +27,7 @@ export default async function Layout({
     <SidebarProvider defaultOpen={defaultOpen}>
       <AppSidebar guildId={guildId} featureStatuses={featureStatuses} />
       <SidebarInset>
+        <AnnouncementBanner />
         <Navbar breadcrumb={breadcrumb} />
         <div className='flex-1 max-w-300 w-full mx-auto p-6 flex flex-col gap-6'>
           <CurrentGuildProvider
