@@ -1,6 +1,7 @@
 import {
   type AttachmentBuilder,
   type ContainerBuilder,
+  escapeSpoiler,
   FileBuilder,
   type Message,
   TextDisplayBuilder,
@@ -27,8 +28,11 @@ export async function addMessageContent(
     (f): f is AttachmentBuilder => f !== undefined,
   );
 
+  // モバイルアプリではContainer内のスポイラーを表示できない
   if (message.content)
-    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(message.content));
+    container.addTextDisplayComponents(
+      new TextDisplayBuilder().setContent(escapeSpoiler(message.content)),
+    );
   for (const file of files) {
     container.addFileComponents(new FileBuilder().setURL(`attachment://${file.name}`));
   }
